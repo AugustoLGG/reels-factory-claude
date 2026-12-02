@@ -11,7 +11,7 @@ def c(r, g, b): return (_l(r), _l(g), _l(b), 1)
 SKIN, HAIR, PIJ, PIJ2 = c(255,206,168), c(74,46,38), c(92,130,210), c(240,200,90)
 
 MATS = {}
-def toon(name, col, shadow=0.62, spec=True):
+def toon(name, col, shadow=0.78, spec=True):
     if name in MATS: return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
     N.clear()
@@ -94,17 +94,17 @@ sphere("oreja_r", (0.39, 0.02, 0.28), (0.06, 0.05, 0.08), mSkin, HEAD)
 EYES = []
 for sx in (-1, 1):
     ep = empty(f"ojo_piv{sx}", (0.14*sx, -0.31, 0.3), HEAD)
-    sphere(f"ojo{sx}", (0, 0, 0), (0.085, 0.04, 0.105), mWhite, ep, 0.008)
+    sphere(f"ojo{sx}", (0, 0, 0), (0.085, 0.04, 0.105), mWhite, ep, 0.014)
     pp = empty(f"pup_piv{sx}", (0, -0.035, 0), ep)
-    sphere(f"pupila{sx}", (0, 0, 0), (0.05, 0.02, 0.062), mBlack, pp, 0, 16)
+    sphere(f"pupila{sx}", (0, 0, 0), (0.05, 0.02, 0.062), mBlack, pp, 0.006, 16)
     sphere(f"brillo{sx}", (0.018*sx, -0.015, 0.025), (0.016, 0.01, 0.016), flat("brillo", c(255,255,255), 1.2), pp, 0, 12)
     br = empty(f"ceja{sx}", (0.14*sx, -0.32, 0.46), HEAD)
-    sphere(f"ceja_m{sx}", (0, 0, 0), (0.07, 0.02, 0.018), mHair, br, 0.004, 16)
+    sphere(f"ceja_m{sx}", (0, 0, 0), (0.075, 0.02, 0.022), mHair, br, 0.01, 16)
     sphere(f"cachete{sx}", (0.24*sx, -0.27, 0.18), (0.05, 0.02, 0.03), mCheek, HEAD, 0, 12)
     EYES.append((ep, pp, br))
-sphere("nariz", (0, -0.36, 0.22), (0.035, 0.03, 0.03), mSkin, HEAD, 0.006, 16)
+sphere("nariz", (0, -0.36, 0.22), (0.04, 0.035, 0.034), mSkin, HEAD, 0.012, 16)
 MOUTH = empty("boca_piv", (0, -0.33, 0.1), HEAD)
-sphere("boca", (0, 0, 0), (0.06, 0.02, 0.03), mMouth, MOUTH, 0.006, 16)
+sphere("boca", (0, 0, 0), (0.065, 0.02, 0.032), mMouth, MOUTH, 0.012, 16)
 ARMS = []
 for sx in (-1, 1):
     sh = empty(f"hombro{sx}", (0.25*sx, 0, 0.36), BODY)
@@ -119,7 +119,7 @@ for sx in (-1, 1):
     LEGS.append(hp)
 
 # ---------- ESCENARIO: dormitorio de noche ----------
-mFloor, mWall, mWall2 = toon("piso", c(176,118,82), 0.7, False), toon("pared", c(120,132,190), 0.75, False), toon("pared2", c(100,110,170), 0.75, False)
+mFloor, mWall, mWall2 = toon("piso", c(176,118,82), 0.7, False), toon("pared", c(255,214,170), 0.85, False), toon("pared2", c(240,190,150), 0.85, False)
 box("piso", (0, 0.5, -0.05), (8, 6, 0.1), mFloor, 0, 0)
 for i in range(-8, 9):
     box(f"tabla{i}", (i*0.5, 0.5, 0.001), (0.012, 6, 0.002), flat("junta", c(120,76,52)), 0, 0)
@@ -128,12 +128,12 @@ box("zocalo", (0, 2.14, 0.08), (8, 0.05, 0.16), toon("zocalo", c(240,236,250), 0
 box("pared_izq", (-2.4, 0.5, 1.8), (0.1, 6, 3.8), mWall2, 0, 0)
 # ventana con luna
 box("marco", (0.9, 2.13, 1.75), (1.1, 0.08, 1.3), toon("marco", c(245,240,235), 0.8), 0.012, 0.02)
-box("vidrio", (0.9, 2.08, 1.75), (0.95, 0.02, 1.15), flat("noche", c(30,40,95)), 0, 0)
+box("vidrio", (0.9, 2.08, 1.75), (0.95, 0.02, 1.15), flat("cielo", c(140,205,250), 1.2), 0, 0)
 box("cruz_v", (0.9, 2.06, 1.75), (0.05, 0.03, 1.15), toon("marco", c(245,240,235)), 0.006, 0)
 box("cruz_h", (0.9, 2.06, 1.75), (0.95, 0.03, 0.05), toon("marco", c(245,240,235)), 0.006, 0)
-sphere("luna", (1.12, 2.065, 2.05), (0.13, 0.01, 0.13), flat("luna", c(255,245,200), 3.0), None, 0, 24)
+sphere("luna", (1.12, 2.065, 2.05), (0.13, 0.01, 0.13), flat("sol", c(255,240,170), 2.0), None, 0, 24)
 for i, (x, z) in enumerate(((0.62, 2.1), (0.75, 1.45), (1.2, 1.6), (0.55, 1.75))):
-    sphere(f"estrella{i}", (x, 2.065, z), (0.012, 0.005, 0.012), flat("estrella", c(255,255,230), 4.0), None, 0, 8)
+    sphere(f"estrella{i}", (x, 2.065, z), (0.09, 0.005, 0.045), flat("nube", c(255,255,255), 1.5), None, 0, 8)
 # cama
 box("cama_base", (-1.35, 1.25, 0.22), (1.3, 1.9, 0.36), toon("madera", c(150,96,70), 0.65), 0.015, 0.05)
 box("colchon", (-1.35, 1.25, 0.48), (1.22, 1.82, 0.2), toon("sabana", c(245,245,255), 0.75), 0.012, 0.08)
@@ -148,10 +148,10 @@ cyl("velador_pie", (1.75, 1.7, 0.75), 0.04, 0.3, toon("metal", c(90,80,100)))
 bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.2, radius2=0.12, depth=0.25, location=(1.75, 1.7, 0.98))
 finish(bpy.context.object, flat("pantalla", c(255,220,150), 1.6), 0.01, 0)
 # luces
-sun = bpy.data.lights.new("sol", "SUN"); sun.energy = 2.2; so = bpy.data.objects.new("sol", sun); S.collection.objects.link(so)
+sun = bpy.data.lights.new("sol", "SUN"); sun.energy = 3.0; sun.color = (1, 0.95, 0.85); so = bpy.data.objects.new("sol", sun); S.collection.objects.link(so)
 so.rotation_euler = (math.radians(50), math.radians(-25), math.radians(-35))
-pt = bpy.data.lights.new("velador", "POINT"); pt.energy = 120; pt.color = (1, 0.8, 0.55); po = bpy.data.objects.new("velador", pt); S.collection.objects.link(po); po.location = (1.75, 1.6, 1.0)
-W = bpy.data.worlds.new("w"); S.world = W; W.use_nodes = True; W.node_tree.nodes["Background"].inputs[0].default_value = c(40, 44, 80); W.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+pt = bpy.data.lights.new("velador", "POINT"); pt.energy = 40; pt.color = (1, 0.8, 0.55); po = bpy.data.objects.new("velador", pt); S.collection.objects.link(po); po.location = (1.75, 1.6, 1.0)
+W = bpy.data.worlds.new("w"); S.world = W; W.use_nodes = True; W.node_tree.nodes["Background"].inputs[0].default_value = c(250, 235, 220); W.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
 # ---------- CÁMARA ----------
 cam = bpy.data.cameras.new("cam"); cam.lens = 30; co = bpy.data.objects.new("cam", cam); S.collection.objects.link(co); S.camera = co
@@ -218,7 +218,7 @@ ls.select_by_visibility = True; ls.visibility = "VISIBLE"
 ls.select_silhouette = ls.select_border = ls.select_contour = ls.select_external_contour = True
 ls.select_crease = False
 if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("lin")
-ls.linestyle.color = (0.07, 0.05, 0.08); ls.linestyle.thickness = 3.2; ls.linestyle.alpha = 1
+ls.linestyle.color = (0.01, 0.008, 0.012); ls.linestyle.thickness = 3.6; ls.linestyle.alpha = 1
 R.image_settings.file_format = "PNG"
 S.frame_start, S.frame_end = F0, F1
 R.filepath = OUT + "/f_"
