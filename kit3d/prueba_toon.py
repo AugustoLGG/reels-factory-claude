@@ -209,6 +209,16 @@ for f in range(1, 91):
 R = S.render; R.engine = "BLENDER_EEVEE"; R.resolution_x, R.resolution_y = 1080, 1920; R.fps = 30
 S.eevee.taa_render_samples = 4
 S.view_settings.view_transform = "Standard"
+# Contornos internos (Freestyle): separa brazos del cuerpo, ojos, boca, etc.
+R.use_freestyle = True; R.line_thickness_mode = "ABSOLUTE"; R.line_thickness = 2.2
+vl = S.view_layers[0]; vl.use_freestyle = True
+fs = vl.freestyle_settings; fs.crease_angle = math.radians(120)
+ls = fs.linesets[0] if fs.linesets else fs.linesets.new("lineas")
+ls.select_by_visibility = True; ls.visibility = "VISIBLE"
+ls.select_silhouette = ls.select_border = ls.select_contour = ls.select_external_contour = True
+ls.select_crease = False
+if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("lin")
+ls.linestyle.color = (0.07, 0.05, 0.08); ls.linestyle.thickness = 3.2; ls.linestyle.alpha = 1
 R.image_settings.file_format = "PNG"
 S.frame_start, S.frame_end = F0, F1
 R.filepath = OUT + "/f_"
