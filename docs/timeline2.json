@@ -1,0 +1,107 @@
+{
+ "beats": [
+  {
+   "t0": 0.3,
+   "d": 1.653265306122449,
+   "t1": 2.453265306122449,
+   "text": "Mi gato tiene un trabajo secreto."
+  },
+  {
+   "t0": 2.4532653061224488,
+   "d": 3.508140589569161,
+   "t1": 6.46140589569161,
+   "text": "Todas las noches, a las tres de la mañana, se escapa por la ventana."
+  },
+  {
+   "t0": 6.461405895691609,
+   "d": 2.722199546485261,
+   "t1": 9.783605442176869,
+   "text": "Y vuelve a las cinco, agotado… y con una corbata."
+  },
+  {
+   "t0": 9.78360544217687,
+   "d": 1.843922902494331,
+   "t1": 12.127528344671202,
+   "text": "Hoy me hice el dormido… y lo seguí."
+  },
+  {
+   "t0": 12.127528344671202,
+   "d": 2.3424489795918366,
+   "t1": 14.969977324263038,
+   "text": "En pijama, descalzo, cruzando tres techos."
+  },
+  {
+   "t0": 14.969977324263038,
+   "d": 1.6112925170068026,
+   "t1": 17.18126984126984,
+   "text": "Hasta que se metió por una rejilla."
+  },
+  {
+   "t0": 17.18126984126984,
+   "d": 1.7055555555555555,
+   "t1": 19.4868253968254,
+   "text": "Bajé despacio, y escuché voces."
+  },
+  {
+   "t0": 19.486825396825395,
+   "d": 1.9934013605442178,
+   "t1": 22.080226757369616,
+   "text": "Cincuenta gatos, sentados en círculo."
+  },
+  {
+   "t0": 22.080226757369612,
+   "d": 1.7668934240362812,
+   "t1": 24.447120181405893,
+   "text": "Mi gato entró, y todos se pusieron de pie."
+  },
+  {
+   "t0": 24.447120181405893,
+   "d": 2.6279591836734695,
+   "t1": 27.675079365079363,
+   "text": "Golpeó la mesa y dijo: hoy puntuamos a los humanos."
+  },
+  {
+   "t0": 27.675079365079363,
+   "d": 2.0085260770975055,
+   "t1": 30.18360544217687,
+   "text": "En la pizarra, el ranking de dueños."
+  },
+  {
+   "t0": 30.18360544217687,
+   "d": 3.1272562358276645,
+   "t1": 33.91086167800454,
+   "text": "El primero tenía nueve. Le cocinaba pollo todos los días."
+  },
+  {
+   "t0": 33.91086167800454,
+   "d": 2.690521541950113,
+   "t1": 37.401383219954646,
+   "text": "El último… era yo. Un cuatro sobre diez."
+  },
+  {
+   "t0": 37.40138321995465,
+   "d": 3.2170748299319727,
+   "t1": 41.31845804988663,
+   "text": "El motivo: compra la comida barata… y no comparte la cama."
+  },
+  {
+   "t0": 41.31845804988662,
+   "d": 2.689750566893424,
+   "t1": 44.80820861678004,
+   "text": "Mi gato me miró directo a los ojos. Sabía que yo estaba ahí."
+  },
+  {
+   "t0": 44.80820861678005,
+   "d": 2.16546485260771,
+   "t1": 47.673673469387765,
+   "text": "Mañana me evalúan de nuevo. Ya compré pollo."
+  },
+  {
+   "t0": 47.67367346938776,
+   "d": 1.9840589569160998,
+   "t1": 51.05773242630386,
+   "text": "¿Y tu gato cuánto te puso? Comentá tu nota."
+  }
+ ],
+ "total": 51.25773242630386
+}

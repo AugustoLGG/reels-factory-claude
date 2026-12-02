@@ -1,0 +1,6 @@
+__pycache__/
+cache/
+*.mp3
+*.wav
+*.mp4
+.secrets/
