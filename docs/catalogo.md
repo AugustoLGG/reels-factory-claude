@@ -78,6 +78,7 @@ idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y am
 - Expresiones: `docs/hojas/caras.jpg`
 - Elenco #1 a #12: `docs/hojas/elenco.jpg`
 - Animaciones: `docs/hojas/animaciones.jpg` (un cuadro cada 0,5 s)
+- Escenarios: `docs/hojas/escenarios.jpg` (dormitorio día, living tarde, cocina día, calle día, calle noche)
 - Ropa: `docs/hojas/ropa.jpg` · Props: `docs/hojas/props.jpg` · Efectos: `docs/hojas/efectos.jpg`
 
 Para regenerarlas: `python3 -I kit3d/hojas.py cuerpos|caras|elenco|ropa|props|anim|efectos SALIDA`.
