@@ -116,7 +116,6 @@ def vestir(R, traje="casual", arriba=None, abajo=None, gorro=None, estampado=Non
         elif x == "bata":
             w = toon("bata", (250, 250, 252), 0.8)
             sphere("bata" + tag, (0, 0.01, th * 0.97), (tw * 1.07, td * 1.06, th * 1.03), w, body)
-            sphere("cierre" + tag, (0, -td * 1.04, th * 1.05), (0.01, 0.012, th * 0.72), toon("cierre", (180, 180, 190), 0.7), body, 0)
             _solapas(R, (235, 235, 240))
             for sx in (-1, 1): box(f"bolsillo_b{sx}{tag}", (tw * 0.5 * sx, -td * 0.93, th * 1.25), (0.1, 0.02, 0.07), toon("bata_b", (235, 235, 240), 0.8), 0.006, 0.01, body)
             _cone("faldon" + tag, hips, (0, 0, -d["lt"] * 0.55), tw * 1.08, tw * 0.98, d["lt"] * 1.3, w)

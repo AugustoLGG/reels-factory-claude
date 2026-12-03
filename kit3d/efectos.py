@@ -109,4 +109,32 @@ def signo(loc, txt="!", tag="", col=(255, 220, 60), size=0.5, dur=None):
             P.scale = (size * k,) * 3; P.rotation_euler = (0, math.radians(8 * math.sin(t * 7)), 0)
     return update
 
-CATALOGO = ["poof", "brillo", "impacto", "humo", "lluvia", "confeti", "signo"]
+def cuenta_regresiva(loc, desde=3, tag="", col=(255, 255, 255), size=0.9):
+    """Número grande que cuenta hacia atrás (1 por segundo) con un pop en cada cambio; al final muestra '¡YA!'."""
+    P = empty("cuenta" + tag, loc)
+    o = texto("cuenta_t" + tag, P, str(desde), (0, 0, 0), 1.0, col, extrude=0.05)
+    sh = texto("cuenta_s" + tag, P, str(desde), (0.05, 0.04, -0.05), 1.0, (40, 20, 30), extrude=0.05)
+    def update(t):
+        _show([P], t >= 0)
+        if t < 0: return
+        n = desde - int(t); txt = str(n) if n > 0 else "¡YA!"
+        o.data.body = txt; sh.data.body = txt
+        u = t % 1.0; k = 1 + 0.35 * math.exp(-u * 8)
+        P.scale = (size * k,) * 3
+    return update
+
+def barra(loc, tag="", w=1.6, h=0.18, col=(90, 200, 120), fondo=(255, 255, 255), dur=3.0, meta=1.0):
+    """Barra de porcentaje que se llena hasta 'meta' (0..1) en 'dur' segundos, con el número arriba."""
+    P = empty("barra" + tag, loc)
+    box("barra_f" + tag, (0, 0.02, 0), (w, 0.02, h), flat("barra_fondo", fondo, 1.0), 0.008, 0, P)
+    B = empty("barra_piv" + tag, (-w / 2, 0, 0), P)
+    box("barra_l" + tag, (0.5, 0, 0), (1.0, 0.02, h * 0.8), flat("barra_llena" + tag, col, 1.1), 0, 0, B)
+    pct = texto("barra_t" + tag, P, "0%", (0, -0.01, h * 1.2), h * 1.6, (40, 20, 30), extrude=0.0)
+    def update(t):
+        _show([P], t >= 0)
+        if t < 0: return
+        v = meta * (1 - (1 - min(1, t / dur)) ** 3)
+        B.scale = (max(0.001, v * w * 0.98), 1, 1); pct.data.body = f"{int(round(v * 100))}%"
+    return update
+
+CATALOGO = ["poof", "brillo", "impacto", "humo", "lluvia", "confeti", "signo", "cuenta_regresiva", "barra"]
