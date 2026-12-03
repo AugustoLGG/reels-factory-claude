@@ -44,6 +44,8 @@ Renderiza a 540x960 y escala a 1080x1920 (se ve casi igual y tarda la mitad). Si
 - `"habla": segundos`: mueve la boca, para sincronizar con la voz de Charlie.
 - `"mira": "otro"`: gira el cuerpo hacia otro personaje.
 
+Automático: si dos personajes quedan a menos de 0,55 m se separan solos; el prop de la mano se esconde en animaciones con los brazos arriba (asustarse, saltar, bailar, reír, llorar, saludar); en primer plano el signo queda más cerca de la cabeza.
+
 ## Cómo pasar de guion a JSON
 1. Partir el guion en tomas de 1,5 a 4 s (un corte cada vez que cambia la idea o la emoción).
 2. Ubicar en el audio de la voz el segundo donde arranca cada frase → ese es el `t` de las acciones de esa toma.

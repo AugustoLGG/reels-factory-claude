@@ -170,4 +170,22 @@ def diablito(tag, loc=(0, 0, 0)):
     _cone("punta_cola" + tag, tip, (0, 0, 0.2), 0.06, 0.0, 0.1, toon("cuerno_d", (60, 30, 40), 0.7), (0, 0, 0))
     return R
 
-CATALOGO = ["gato", "perro", "paloma", "robot", "monstruo", "angel", "diablito"]
+def acaro(tag, loc=(0, 0, 0), col=(235, 225, 210), escala=0.35):
+    """Ácaro de caricatura (para datos curiosos del cuerpo). Devuelve (raíz, update(t)) que mueve las 8 patas."""
+    P = empty("acaro" + tag, loc); P.scale = (escala,) * 3; m = toon("acaro", col, 0.75)
+    sphere("acaro_c" + tag, (0, 0, 0.45), (0.45, 0.6, 0.35), m, P, 0.02)
+    for sx in (-1, 1):
+        sphere(f"acaro_o{sx}{tag}", (0.15 * sx, -0.55, 0.6), (0.1, 0.06, 0.12), toon("ojo", (255, 255, 255), 0.85, False), P, 0.012, 16)
+        sphere(f"acaro_p{sx}{tag}", (0.15 * sx, -0.6, 0.6), (0.05, 0.03, 0.06), flat("pupila", (20, 14, 20)), P, 0, 12)
+    legs = []
+    for sx in (-1, 1):
+        for k in range(4):
+            L = empty(f"acaro_l{sx}{k}{tag}", (0.38 * sx, -0.35 + k * 0.24, 0.4), P)
+            o = capsule(f"acaro_pata{sx}{k}{tag}", (0, 0, 0), 0.5, 0.04, m, L, 0.01); L.rotation_euler = (0, math.radians(55 * sx), 0)
+            legs.append((L, sx, k))
+    def update(t):
+        for L, sx, k in legs: L.rotation_euler = (math.radians(20 * math.sin(t * 12 + k * 1.6 + (sx > 0) * 3.1)), math.radians(55 * sx), 0)
+        P.location.z = loc[2] + 0.02 * abs(math.sin(t * 12))
+    return P, update
+
+CATALOGO = ["gato", "perro", "paloma", "robot", "monstruo", "angel", "diablito", "acaro"]

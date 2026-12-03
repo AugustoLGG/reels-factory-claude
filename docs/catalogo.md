@@ -13,9 +13,9 @@ Render con Blender como módulo de Python (`bpy` 5.3, paquete oficial de la Blen
 | `kit3d/ropa.py` | 17 trajes por capas, 6 gorros, estampados (rayas, lunares, cuadros), mangas/pantalón cortos, mochila |
 | `kit3d/props.py` | 17 props y `en_mano(R, prop, i)` para que cualquier personaje lo agarre |
 | `kit3d/efectos.py` | 9 efectos animados: poof, brillo, impacto, humo, lluvia, confeti, signos de cómic, cuenta regresiva y barra de porcentaje |
-| `kit3d/escenarios.py` | 11 escenarios (dormitorio, living, cocina, calle, aula, oficina, super, laboratorio, hospital, espacio, fondo) × 3 horas (día, tarde, noche), con capas de profundidad |
+| `kit3d/escenarios.py` | 19 escenarios (dormitorio, living, cocina, calle, aula, oficina, super, laboratorio, hospital, espacio, fondo, carcel, desierto, bosque, playa, cancha, banco, techo, piel) × 3 horas (día, tarde, noche), con capas de profundidad |
 | `kit3d/escena_prueba.py` | Escena de 5 s por escenario: un personaje entra caminando y hace una acción |
-| `kit3d/criaturas.py` | Gato, perro, paloma, robot, monstruo, ángel y diablito con el mismo rig (todas las animaciones y expresiones sirven) |
+| `kit3d/criaturas.py` | Gato, perro, paloma, robot, monstruo, ángel, diablito y ácaro con el mismo rig (todas las animaciones y expresiones sirven) |
 | `kit3d/director.py` | Arma y renderiza escenas de varias tomas desde un guion JSON (ver `docs/director.md`) |
 | `kit3d/generador.py` | `personaje(id)`: elenco nuevo y reproducible a partir de un número |
 | `kit3d/hojas.py` | Genera las hojas de prueba de este catálogo |
@@ -71,6 +71,14 @@ Devuelve `spot` (dónde parar al personaje), `entrada` (desde dónde entra camin
 | hospital | planta en primer plano / cama con barandas, suero / monitor "♥ 72", cortina, cuadro | verde agua | spot (0.1, 0.6) |
 | espacio | roca en primer plano / suelo lunar con cráteres, bandera / planeta con anillo, Tierra, estrellas | azul noche y gris | spot (0.1, 0.5) |
 | fondo | — / personaje con sombra / fondo plano de un color (para retos y textos) | amarillo (cambiable) | spot (0.1, 0.45) |
+| carcel | rejas en primer plano / cucheta, inodoro / pared de ladrillo con ventanita enrejada | grises | spot (0, 0.7) |
+| desierto | cactus en primer plano / arena, piedras, cactus / dunas, montañas planas, sol grande | arena y celeste | spot (0, 1.0) |
+| bosque | tronco caído en primer plano / hongos, arbustos / pinos y árboles a distintas profundidades | verdes; lindo de tarde | spot (0, 1.0) |
+| playa | pelota en primer plano / arena, toalla, sombrilla, palmera / mar con olas y orilla | arena, celeste | spot (0, 1.0) |
+| cancha | pelota en primer plano / césped a franjas, círculo central, arco con red / tribuna con hinchada, torres de luz | verde; de noche con reflectores | spot (0, 1.0) |
+| banco | fila con postes en primer plano / mostrador con ventanillas / bóveda redonda, cartel "BANCO", planta | crema y madera, piso de mármol | spot (0.2, 0.6) |
+| techo | — / losa, paneles solares, tanque, antena / ciudad de fondo | gris y azul | spot (-0.3, 1.2) |
+| piel | — / piel vista de muy cerca con células, poros y pelos gigantes / ácaros (`criaturas.acaro`) | rosados | para datos curiosos del cuerpo |
 | calle | auto estacionado en primer plano / vereda, farol, árbol / fila de edificios con ventanas / skyline lejano y cielo | edificios pastel; de noche, ventanas prendidas, estrellas y farol | spot (0.3, 0.7), piso de vereda a 0.12 |
 
 Horas (`escenarios.HORAS`): **día** (sol cálido, cielo celeste), **tarde** (luz naranja baja, cielo durazno, lámparas a media potencia), **noche** (luz azulada, lámparas y farol prendidos, estrellas).
@@ -89,6 +97,7 @@ idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y am
 | monstruo | humanoide (niño) | cuernos, dientes, manchas, panza; `col` |
 | angel | humanoide | aureola, alas, túnica blanca (diseño propio) |
 | diablito | humanoide (niño) | rojo, cuernos oscuros, cola con punta (diseño propio) |
+| acaro | bicho de 8 patas | `acaro(tag, loc, escala)` devuelve (raíz, update(t)) que mueve las patas; para el primer plano de piel |
 Cuadrúpedos: las patas de adelante usan los "brazos" del rig y no se abren al costado. Al lado de un adulto conviene `escala` 0.7-0.8.
 
 ### Generador
@@ -99,7 +108,7 @@ Cuadrúpedos: las patas de adelante usan los "brazos" del rig y no se abren al c
 - Expresiones: `docs/hojas/caras.jpg`
 - Elenco #1 a #12: `docs/hojas/elenco.jpg`
 - Animaciones: `docs/hojas/animaciones.jpg` (un cuadro cada 0,5 s)
-- Escenarios: `docs/hojas/escenarios.jpg` (dormitorio, living, cocina, calle día y noche) y `docs/hojas/escenarios2.jpg` (aula, oficina, super, laboratorio, hospital, espacio, fondo)
+- Escenarios: `docs/hojas/escenarios.jpg` (dormitorio, living, cocina, calle día y noche), `docs/hojas/escenarios2.jpg` (aula, oficina, super, laboratorio, hospital, espacio, fondo) y `docs/hojas/escenarios3.jpg` (cárcel, desierto, bosque, playa, cancha, banco, techo, piel)
 - Criaturas: `docs/hojas/criaturas.jpg` y `docs/hojas/criaturas_anim.jpg`
 - Ropa: `docs/hojas/ropa.jpg` · Props: `docs/hojas/props.jpg` · Efectos: `docs/hojas/efectos.jpg`
 
@@ -107,7 +116,7 @@ Para regenerarlas: `python3 -I kit3d/hojas.py cuerpos|caras|elenco|ropa|props|an
 
 ## Rendimiento (2 núcleos, sin GPU)
 **Truco clave:** renderizar a 540x960 y escalar a 1080x1920 con lanczos (ffmpeg) se ve casi igual (el dibujo es plano) y tarda ~9 s por cuadro con escenario completo en vez de ~20 s. Un reel de 30 s se renderiza en ~2 h.
-El generador ahora también elige traje, gorro y estampado. Hoja 1920x1080 con 12 personajes: ~20 s por cuadro. Toma vertical 1080x1920 con escenario: ~20 s por cuadro con contornos. Con muchos personajes la RAM se va: las esferas van sin subdivisión, con 32 segmentos y sombreado suave.
+El generador elige traje, gorro y estampado (los uniformes mantienen sus colores). Hoja 1920x1080 con 12 personajes: ~20 s por cuadro. Toma vertical 1080x1920 con escenario: ~20 s por cuadro con contornos. Con muchos personajes la RAM se va: las esferas van sin subdivisión, con 32 segmentos y sombreado suave.
 
-## Pendiente (próximos bloques)
-6. Cárcel, desierto, bosque, playa, cancha, banco, techo con paneles solares. 7. Primer plano del cuerpo (piel, boca) para datos curiosos.
+## Pendiente
+La biblioteca cubre los 9 tipos de historia del análisis. Lo próximo es usarla desde Producción con el director (`docs/director.md`) y sumar assets a medida que los guiones los pidan.

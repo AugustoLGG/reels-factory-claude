@@ -58,6 +58,18 @@ def _estado(toma, quien, t, start):
         if "mira" in a: mira = a["mira"]
     return pos, anim, t - t0, expr, habla, mira, mov
 
+def _separar(Rs, minimo=0.55):
+    """Si dos personajes quedan encimados, los separa en x (mitad cada uno) para que no se tapen."""
+    L = [R for R, _ in Rs.values()]
+    for i in range(len(L)):
+        for j in range(i + 1, len(L)):
+            a, b = L[i]["base"]["loc"], L[j]["base"]["loc"]
+            m = minimo * (0.6 if L[i]["d"].get("quad") or L[j]["d"].get("quad") else 1.0)
+            dx, dy = b[0] - a[0], b[1] - a[1]; dist = math.hypot(dx, dy)
+            if dist < m:
+                push = (m - dist) / 2 * (1 if dx >= 0 else -1)
+                L[i]["root"].location.x -= push; L[j]["root"].location.x += push
+
 def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
     S = toon.reset(); toon.setup_render(S, W, W * 16 // 9, samples=4, line_px=3.6 * W / 1080)
     info = escenarios.build(toma["escenario"], toma.get("hora", "dia")); z0 = info["spot"][2]
@@ -68,6 +80,7 @@ def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
         Rs[q] = (R, list(p))
     for pr in toma.get("props", []):
         o = getattr(props, pr["tipo"])(f"_p{pr['tipo']}{len(pr)}")
+        if "mano" in pr: Rs[pr["mano"]][0].setdefault("en_mano", []).append(o)
         if "mano" in pr: props.en_mano(Rs[pr["mano"]][0], o, pr.get("lado", 1), rot=(math.radians(-75), 0, 0), off=(0, -0.09, -0.04)); o.scale = (1.6,) * 3
         else: o.location = tuple(pr.get("en", (0, 0, 0)))
         if "escala" in pr: o.scale = (pr["escala"],) * 3
@@ -98,15 +111,20 @@ def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
             else: yaw = math.radians(-12)
             R["base"]["yaw"] = yaw
             an.pose(R, anim, ta)
+            for o in R.get("en_mano", []):                    # el prop de la mano se guarda en animaciones de brazos arriba
+                vis = anim not in ("asustarse", "saltar", "bailar", "reir", "llorar", "saludar")
+                for x in [o] + list(o.children_recursive): x.hide_render = not vis
             if expr or habla:
                 e = caras.expr(expr or "neutral")
                 if habla: e["mo"] = max(e["mo"], 0.25 + 0.45 * abs(math.sin(t * 13)))
                 caras.set_expr(R["face"], e)
+        _separar(Rs)
         bpy.context.view_layer.update()
         for up, e, R, root in fx:
             if R is not None and root is not None:                       # el efecto sigue la cabeza del personaje
                 h = R["head"].matrix_world.translation
-                root.location = (h.x + 0.25, h.y - 0.25, h.z + R["d"]["hr"] * 2.6)
+                k = 1.6 if plano == "primer_plano" else 2.6
+                root.location = (h.x + 0.18, h.y - 0.25, h.z + R["d"]["hr"] * k)
             up(t - e.get("t", 0))
         # cámara
         dist, hfix, _ = PLANOS[plano]

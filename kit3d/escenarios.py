@@ -11,7 +11,7 @@ HORAS = {
     "tarde": dict(e=2.6, col=(1, .72, .5), rot=(75, -20, -60), world=(250, 200, 170), sky=(255, 170, 120), lamp=0.4),
     "noche": dict(e=0.9, col=(.55, .6, 1), rot=(55, -25, -35), world=(90, 95, 150), sky=(35, 45, 100), lamp=1.0),
 }
-ESCENARIOS = ["dormitorio", "living", "cocina", "calle", "aula", "oficina", "super", "laboratorio", "hospital", "espacio", "fondo"]
+ESCENARIOS = ["dormitorio", "living", "cocina", "calle", "aula", "oficina", "super", "laboratorio", "hospital", "espacio", "fondo", "carcel", "desierto", "bosque", "playa", "cancha", "banco", "techo", "piel"]
 
 def luz(S, hora):
     H = HORAS[hora]
@@ -281,4 +281,143 @@ def build(name, hora="dia"):
         box("fondo_pared", (0, 4.0, 3.0), (20, 0.1, 8), flat("fondo_w", col, 1.0), 0, 0)
         sphere("sombra", (0.1, 0.45, 0.001), (0.5, 0.35, 0.001), flat("sombra", (230, 175, 70), 1.0), None, 0, 32)
         info.update(spot=(0.1, 0.45, 0), entrada=(-1.4, 0.45, 0), cam=((0.0, -3.4, 1.3), (0.0, 0.6, 1.0)))
+    elif name == "carcel":
+        cuarto(H, piso=(150, 150, 155), pared=(185, 185, 190), pared2=(165, 165, 172), tablas=False)
+        box("ladrillos", (0, 2.14, 1.8), (8, 0.02, 3.8), pattern("ladrillo", (185, 185, 190), (165, 165, 172), "cuadros", 3.0), 0, 0)
+        box("ventanita", (0.9, 2.12, 2.4), (0.7, 0.06, 0.45), flat("cielo_" + str(H["sky"]), H["sky"], 1.1), 0.01, 0)
+        for i in range(4): capsule(f"reja_v{i}", (0.65 + i * 0.17, 2.08, 2.62), 0.44, 0.015, toon("reja", (70, 70, 80), 0.7), None, 0.006)
+        m = toon("cucheta", (110, 120, 130), 0.7)
+        for z in (0.4, 1.3):
+            box(f"cucheta{z}", (-1.5, 1.6, z), (1.0, 1.9, 0.12), m, 0.012, 0.02)
+            box(f"colch{z}", (-1.5, 1.6, z + 0.1), (0.95, 1.85, 0.1), toon("colchon_c", (230, 225, 200), 0.78), 0.01, 0.04)
+        for sx in (-1, 1): capsule(f"poste{sx}", (-1.5 + 0.48 * sx, 0.68, 1.6), 1.6, 0.03, m, None, 0.008)
+        box("inodoro", (1.6, 1.8, 0.25), (0.45, 0.5, 0.5), toon("inodoro", (245, 245, 250), 0.8), 0.012, 0.1)
+        for i in range(-6, 7): capsule(f"barrote{i}", (i * 0.36, -1.1, 3.0), 3.0, 0.035, toon("barrote", (60, 60, 72), 0.7), None, 0.01)   # rejas de frente
+        box("travesano", (0, -1.1, 1.2), (5, 0.06, 0.08), toon("barrote", (60, 60, 72), 0.7), 0.01, 0.01)
+        lampara((0, 0.6, 2.6), H, energy=100)
+        info.update(spot=(0.0, 0.7, 0), entrada=(-1.2, 0.5, 0), cam=((0.2, -4.4, 1.6), (0.0, 1.0, 1.1)))
+    elif name in ("desierto", "playa", "bosque", "cancha", "techo"):
+        r = random.Random(name)
+        box("cielo_x", (0, 12, 4), (40, 0.1, 18), flat("cielo_x", H["sky"], 1.0), 0, 0)
+        if H["lamp"] >= 1:
+            for i in range(20): sphere(f"star{i}", (r.uniform(-12, 12), 11.8, r.uniform(4, 11)), (0.05, 0.01, 0.05), flat("estrella", (255, 255, 230), 3), None, 0, 8)
+        else:
+            sphere("sol_x", (3.5, 11.7, 8.0), (0.9, 0.05, 0.9), flat("sol_x", (255, 230, 120), 2.0), None, 0, 32)
+        info.update(spot=(0.0, 1.0, 0), entrada=(-1.4, 0.7, 0), cam=((0.3, -4.6, 1.7), (0.0, 1.3, 1.15)))
+        if name == "desierto":
+            box("arena", (0, 4, -0.05), (40, 18, 0.1), toon("arena", (240, 205, 140), 0.8, False), 0, 0)
+            for i, (x, y, sx_, sz) in enumerate(((-4, 9, 5, 1.8), (3, 10, 6, 2.4), (8, 8, 4, 1.4), (-9, 7, 5, 1.6))):
+                sphere(f"duna{i}", (x, y, 0), (sx_, 2.5, sz), toon("duna", (235, 190, 120), 0.75), None, 0.02, 32)
+            for i in range(-3, 4): box(f"monte{i}", (i * 4, 11.5, 1.5), (3.8, 0.1, r.uniform(2, 4)), flat("monte", (210, 160, 140), 1.0), 0, 0)
+            def cactus(x, y, s):
+                m = toon("cactus", (90, 170, 90), 0.7)
+                capsule(f"cac{x}", (x, y, 1.6 * s), 1.6 * s, 0.17 * s, m)
+                for sx_ in (-1, 1):
+                    capsule(f"cac_b{x}{sx_}", (x + 0.32 * s * sx_, y, (1.25 if sx_ < 0 else 1.05) * s), 0.45 * s, 0.1 * s, m)
+                    box(f"cac_u{x}{sx_}", (x + 0.17 * s * sx_, y, (0.85 if sx_ < 0 else 0.65) * s), (0.35 * s, 0.18 * s, 0.18 * s), m, 0.012, 0.08 * s)
+            cactus(-1.9, 1.8, 1.2); cactus(2.3, 3.5, 1.0); cactus(-1.6, -1.2, 0.9)                                   # el último, de frente
+            for i in range(5): sphere(f"piedra{i}", (r.uniform(-3, 3), r.uniform(0.5, 4), 0.05), (r.uniform(0.1, 0.3),) * 2 + (0.12,), toon("piedra", (170, 140, 120), 0.7), None, 0.012, 16)
+        elif name == "playa":
+            box("arena", (0, 0.5, -0.05), (40, 6, 0.1), toon("arena", (245, 220, 160), 0.8, False), 0, 0)
+            box("mar", (0, 7, -0.02), (40, 9, 0.02), toon("mar", (80, 170, 220), 0.85, False), 0, 0)
+            box("orilla", (0, 3.4, -0.01), (40, 0.6, 0.02), flat("espuma", (240, 250, 255), 1.0), 0, 0)
+            for i in range(14): box(f"ola{i}", (r.uniform(-8, 8), r.uniform(4.5, 10), 0.01), (r.uniform(0.6, 1.4), 0.06, 0.01), flat("espuma", (240, 250, 255), 1.0), 0, 0)
+            capsule("palo_som", (2.0, 2.4, 2.2), 2.2, 0.03, toon("palo", (240, 240, 240), 0.8))
+            bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=1.0, radius2=0.02, depth=0.45, location=(2.0, 2.4, 2.3))
+            finish(bpy.context.object, pattern("sombrilla", (230, 70, 70), (250, 250, 250), "rayas", 6.0), 0.012, 0)
+            box("toalla", (1.1, 1.2, 0.01), (0.8, 1.6, 0.01), pattern("toalla", (80, 140, 230), (250, 220, 80), "rayas", 6.0), 0.006, 0)
+            tr = empty("palmera", (-2.4, 2.4, 0)); p = tr
+            for i in range(5):
+                capsule(f"tronco_p{i}", (0, 0, 0.6), 0.6, 0.12 - 0.012 * i, toon("tronco_p", (170, 120, 80), 0.7), p, 0.01).location = (0, 0, 0.3)
+                n2 = empty(f"tp{i}", (0, 0, 0.58), p); n2.rotation_euler = (0, math.radians(7), 0); p = n2
+            for k in range(6):
+                h = empty(f"hoja_p{k}", (0, 0, 0.1), p); h.rotation_euler = (math.radians(55), 0, math.radians(60 * k))
+                sphere(f"hoja_pm{k}", (0, 0.55, 0), (0.18, 0.6, 0.04), toon("hoja_p", (80, 170, 80), 0.7), h, 0.01, 20)
+            sphere("pelota", (-0.9, -0.6, 0.18), (0.18,) * 3, pattern("pelota", (250, 250, 250), (240, 80, 80), "rayas", 9.0), None, 0.01, 24)
+        elif name == "bosque":
+            box("pasto", (0, 5, -0.05), (40, 20, 0.1), toon("pasto", (120, 190, 100), 0.8, False), 0, 0)
+            for i in range(26):
+                x, y = r.uniform(-7, 7), r.uniform(1.8, 11)
+                if abs(x) < 1.2 and y < 3: continue
+                s2 = r.uniform(0.8, 1.5); tr = toon("tronco", (130, 90, 60), 0.7)
+                capsule(f"tr{i}", (x, y, 1.4 * s2), 1.4 * s2, 0.12 * s2, tr)
+                if r.random() < 0.5:
+                    for k in range(3): bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.8 * s2 - 0.18 * k, radius2=0, depth=0.9 * s2, location=(x, y, (1.2 + 0.5 * k) * s2)); finish(bpy.context.object, toon("pino", (60, 140, 80), 0.7), 0.014, 0)
+                else:
+                    sphere(f"copa_b{i}", (x, y, 1.9 * s2), (0.8 * s2,) * 3, toon("copa_b", (90, 170, 90), 0.7), None, 0.014, 24)
+            for i in range(6): sphere(f"arbusto{i}", (r.uniform(-3, 3), r.uniform(1.2, 2.5), 0.2), (0.4, 0.3, 0.3), toon("arbusto", (80, 160, 80), 0.7), None, 0.012, 20)
+            for i in range(4):
+                x, y = r.uniform(-1.8, 1.8), r.uniform(0.6, 1.6); capsule(f"hongo_p{i}", (x, y, 0.15), 0.15, 0.03, toon("hongo_p", (250, 240, 220), 0.8), None, 0.006)
+                sphere(f"hongo{i}", (x, y, 0.17), (0.1, 0.1, 0.06), pattern("hongo", (230, 60, 60), (255, 255, 255), "lunares", 25.0), None, 0.008, 20)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.25, depth=2.0, location=(1.2, -1.0, 0.25), rotation=(0, math.radians(90), math.radians(20)))
+            finish(bpy.context.object, toon("tronco", (130, 90, 60), 0.7), 0.014, 0)                                   # tronco caído de frente
+        elif name == "cancha":
+            box("cesped", (0, 4, -0.05), (40, 20, 0.1), pattern("cesped", (90, 170, 80), (110, 190, 95), "rayas", 0.6), 0, 0)
+            box("linea_m", (0, 2.4, 0.003), (14, 0.08, 0.004), flat("linea", (250, 250, 250)), 0, 0)
+            bpy.ops.mesh.primitive_torus_add(major_radius=1.8, minor_radius=0.04, location=(0, 2.4, 0.003)); o = bpy.context.object; o.scale = (1, 1, 0.02); finish(o, flat("linea", (250, 250, 250)), 0, 0)
+            w = toon("arco", (250, 250, 250), 0.85)
+            for sx in (-1, 1): capsule(f"palo_a{sx}", (2.6 + 1.2 * sx, 4.0, 1.4), 1.4, 0.05, w)
+            o = capsule("travesano_a", (2.6 - 1.2, 4.0, 1.4), 2.4, 0.05, w); o.rotation_euler = (0, math.radians(-90), 0); o.location = (2.6, 4.0, 1.4)
+            box("red", (2.6, 4.5, 0.7), (2.4, 0.02, 1.4), pattern("red", (235, 235, 240), (190, 200, 210), "cuadros", 12.0), 0, 0)
+            for k in range(5):
+                box(f"tribuna{k}", (0, 8 + k * 0.6, 0.4 + k * 0.5), (16, 0.6, 0.8 + k * 1.0), toon("tribuna", (150, 160, 180), 0.75), 0.012, 0)
+                for j in range(40): sphere(f"hincha{k}{j}", (-7.8 + j * 0.4 + r.uniform(-0.1, 0.1), 7.75 + k * 0.6, 0.85 + k * 1.0), (0.12,) * 3, flat(f"hincha{j % 5}", [(230, 80, 80), (80, 130, 230), (250, 210, 70), (250, 250, 250), (120, 200, 120)][(j + k) % 5]), None, 0, 10)
+            for sx in (-1, 1):
+                capsule(f"torre{sx}", (6.5 * sx, 7.0, 6.0), 6.0, 0.1, toon("metal", (120, 120, 130), 0.7))
+                box(f"reflector{sx}", (6.5 * sx, 6.9, 6.2), (1.0, 0.1, 0.6), flat("reflector", (255, 250, 220), 3.0 if H["lamp"] else 1.2), 0.01, 0)
+                if H["lamp"]:
+                    sp = bpy.data.lights.new("ref", "SPOT"); sp.energy = 2500; sp.spot_size = math.radians(70)
+                    o = bpy.data.objects.new("ref", sp); bpy.context.scene.collection.objects.link(o); o.location = (6.5 * sx, 6.5, 6.0); o.rotation_euler = (math.radians(-55), math.radians(30 * sx), 0)
+            sphere("pelota", (-0.9, -0.5, 0.16), (0.16,) * 3, pattern("pelota", (250, 250, 250), (40, 40, 46), "cuadros", 14.0), None, 0.01, 24)
+            info.update(spot=(0.0, 1.0, 0), entrada=(-1.4, 0.7, 0), cam=((0.2, -4.4, 1.6), (0.0, 1.4, 1.2)))
+        elif name == "techo":
+            box("losa", (0, 1.5, -0.05), (12, 7, 0.1), toon("losa", (190, 185, 180), 0.8, False), 0, 0)
+            box("borde", (0, 4.9, 0.25), (12, 0.2, 0.5), toon("borde", (220, 210, 200), 0.8), 0.012, 0.02)
+            for i in range(3):
+                for j in range(2):
+                    P = empty(f"panel{i}{j}", (-2.4 + i * 1.6, 2.8 + j * 1.2, 0.35)); P.rotation_euler = (math.radians(-25), 0, 0)
+                    box(f"panel_c{i}{j}", (0, 0, 0), (1.4, 1.0, 0.05), toon("panel_s", (40, 70, 140), 0.75), 0.01, 0.01, P)
+                    for k in range(1, 4): box(f"pl{i}{j}{k}", (-0.7 + k * 0.35, 0, 0.03), (0.015, 1.0, 0.01), flat("grilla", (170, 190, 230)), 0, 0, P)
+                    capsule(f"pata_p{i}{j}", (-2.4 + i * 1.6, 3.2 + j * 1.2, 0.5), 0.5, 0.03, toon("metal", (150, 150, 160), 0.7))
+            bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.5, depth=1.2, location=(2.6, 1.6, 0.6))
+            finish(bpy.context.object, toon("tanque", (80, 110, 170), 0.72), 0.014, 0)
+            capsule("antena_t", (-3.0, 1.0, 2.2), 2.2, 0.03, toon("metal", (150, 150, 160), 0.7))
+            cols = [(240, 170, 120), (170, 200, 230), (240, 220, 150), (200, 160, 200)]
+            for i in range(-4, 5): box(f"edif_l{i}", (i * 2.0, 9.0, 1.0), (1.9, 1.0, r.uniform(2.5, 6.0)), toon(f"edl{i % 4}", cols[i % 4], 0.78), 0.012, 0)
+            info.update(spot=(-0.3, 1.2, 0), entrada=(-1.5, 0.8, 0), cam=((0.3, -3.6, 1.8), (0.0, 1.6, 1.1)))
+    elif name == "banco":
+        cuarto(H, piso=(230, 225, 215), pared=(235, 225, 200), pared2=(220, 210, 185), tablas=False)
+        box("marmol", (0, 0.5, 0.001), (8, 6, 0.002), pattern("marmol", (235, 230, 220), (215, 210, 200), "cuadros", 2.0), 0, 0)
+        props.texto("cartel_b", None, "BANCO", (0, 2.13, 2.9), 0.45, (40, 70, 140), extrude=0.02)
+        box("mostrador", (0.7, 1.6, 0.55), (3.2, 0.5, 1.1), toon("mostrador", (120, 80, 60), 0.7), 0.014, 0.02)
+        for i in range(3):
+            box(f"vidrio_b{i}", (-0.3 + i * 1.0, 1.4, 1.55), (0.85, 0.02, 0.9), toon("vidrio_b", (210, 235, 245), 0.9), 0.006, 0)
+            box(f"marco_b{i}", (-0.3 + i * 1.0, 1.4, 2.02), (0.95, 0.06, 0.06), toon("mostrador", (120, 80, 60), 0.7), 0.006, 0.01)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.85, depth=0.2, location=(-1.8, 2.05, 1.2), rotation=(math.radians(90), 0, 0))
+        finish(bpy.context.object, toon("boveda", (160, 165, 175), 0.7), 0.016, 0)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.18, depth=0.1, location=(-1.8, 1.92, 1.2), rotation=(math.radians(90), 0, 0))
+        finish(bpy.context.object, toon("oro", (240, 200, 70), 0.7), 0.008, 0)
+        for k in range(4):
+            o = capsule(f"rayo{k}", (-1.8, 1.88, 1.2), 0.5, 0.025, toon("oro", (240, 200, 70), 0.7), None, 0.006)
+            o.location = (-1.8, 1.88, 1.2); o.rotation_euler = (0, math.radians(45 + 90 * k), 0)
+        for i, x in enumerate((-1.2, -0.2, 0.8)):                                                                        # fila con postes
+            capsule(f"poste_f{i}", (x, -0.4, 0.9), 0.9, 0.04, toon("oro", (240, 200, 70), 0.7))
+            if i < 2: o = capsule(f"cinta_f{i}", (x, -0.4, 0.85), 1.0, 0.025, toon("cinta_f", (200, 40, 60), 0.7)); o.rotation_euler = (0, math.radians(-90), 0); o.location = (x + 0.5, -0.4, 0.85)
+        planta((2.3, 1.7, 0), 1.4)
+        lampara((0, 0.6, 2.8), H, energy=140)
+        info.update(spot=(0.2, 0.6, 0), entrada=(-1.3, 0.4, 0), cam=((0.2, -4.4, 1.6), (0.0, 1.0, 1.15)))
+    elif name == "piel":
+        S.world.node_tree.nodes["Background"].inputs[0].default_value = c(255, 225, 200)
+        r = random.Random(5); sk = toon("piel_g", (245, 195, 165), 0.8, False)
+        box("piel_base", (0, 3, -0.1), (30, 16, 0.2), sk, 0, 0)
+        for i in range(60):
+            x, y = r.uniform(-6, 6), r.uniform(-1.5, 9); s2 = r.uniform(0.4, 1.1)
+            sphere(f"celula{i}", (x, y, -0.05), (s2, s2 * 0.9, 0.18), toon("celula", (240, 185, 155), 0.78), None, 0.012, 24)
+        for i in range(16):
+            x, y = r.uniform(-5, 5), r.uniform(-0.5, 8)
+            sphere(f"poro{i}", (x, y, 0.08), (0.14, 0.12, 0.02), flat("poro", (170, 110, 90)), None, 0.006, 20)
+            o = capsule(f"pelo_g{i}", (x, y, 2.2), 2.2, 0.06, toon("pelo_g", (90, 60, 45), 0.7), None, 0.01)
+            o.rotation_euler = (math.radians(r.uniform(-25, 25)), math.radians(r.uniform(-25, 25)), 0)
+        box("cielo_p", (0, 10, 3), (30, 0.1, 12), flat("cielo_p", (255, 215, 190), 1.0), 0, 0)
+        info.update(spot=(0.0, 0.8, 0.1), entrada=(-1.5, 0.6, 0.1), cam=((0.0, -3.4, 1.4), (0.0, 1.2, 0.5)))
     return info

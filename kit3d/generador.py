@@ -26,8 +26,8 @@ def personaje(pid, loc=(0, 0, 0), **override):
     f = {**ficha(pid), **override}
     R = cuerpos.build_human(f"_{pid}", f["tipo"], f["piel"], f["pelo"], f["barba"], f["anteojos"],
                             f["arriba"], f["abajo"], f["calzado"], loc)
-    ropa.vestir(R, f["traje"], f["arriba"] if f["traje"] not in ("pijama", "deportivo") else None,
-                f["abajo"] if f["traje"] not in ("vestido", "pijama") else None, f["gorro"],
+    libre = f["traje"] in ("casual", "remera_short", "buzo", "campera", "camisa")      # los uniformes mantienen sus colores
+    ropa.vestir(R, f["traje"], f["arriba"] if libre else None, f["abajo"] if libre else None, f["gorro"],
                 f["estampado"] if f["traje"] in ("casual", "remera_short", "buzo", "camisa") else None)
     R["ficha"] = f
     return R
