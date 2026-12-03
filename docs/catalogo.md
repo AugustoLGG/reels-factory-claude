@@ -14,7 +14,8 @@ Render con Blender como módulo de Python (`bpy` 5.3, paquete oficial de la Blen
 | `kit3d/hojas.py` | Genera las hojas de prueba de este catálogo |
 
 ## Rig común (todos los cuerpos)
-`root` (piso, giro, caídas) › `hips` (altura, squash & stretch) › `body` (inclinación) › `head` y `hombro±1`; `hips` › `cadera±1`.
+`root` (piso, giro, caídas) › `hips` (altura, squash & stretch) › `body` (inclinación) › `head` y `hombro±1` › `codo±1`; `hips` › `cadera±1` › `rodilla±1`.
+Ayudantes en `animaciones.py`: `arm(R, i, adelante, costado, codo)`, `leg(R, i, muslo, rodilla)`, `crouch(R, 0..1)` (se agacha sin que los pies se hundan).
 Las animaciones solo tocan estos pivotes y escalan con `dims`, por eso sirven en cualquier cuerpo.
 
 ## Fichas
@@ -41,7 +42,7 @@ neutral, feliz, risa, triste, llanto, enojo, sorpresa, miedo, duda, asco, sospec
 Color de arriba, de abajo y de calzado por personaje (paletas en `generador.py`). Las prendas por capas (buzos, camperas, vestidos, uniformes, disfraces, gorros) van en el bloque 2.
 
 ### Animaciones — `animaciones.ANIMS`
-idle, caminar, correr, saltar, asustarse, señalar (`senalar`), agarrar, tropezar, reír (`reir`), llorar, bailar. Cada una trae su expresión y su parpadeo.
+idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y amortiguación), asustarse (manos a la cabeza), señalar (otra mano en la cintura), agarrar (se agacha de verdad), tropezar (frena con las manos), reír (manos a la panza), llorar (manos a la cara), bailar. Todas usan codos y rodillas, y cada una trae su expresión y su parpadeo.
 
 ### Generador
 `generador.personaje(id)` arma cuerpo, piel, peinado y color de pelo, barba, anteojos y ropa. El mismo id da siempre el mismo personaje. `generador.describir(ficha)` lo resume en una línea.

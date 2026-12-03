@@ -33,17 +33,28 @@ def build_human(tag, tipo="nino", piel="durazno", pelo=("corto", "castano"), bar
     caras.build_hair(f["root"], pelo[0], hair, tag)
     if barba: caras.build_beard(f["root"], barba, hair, tag)
     if anteojos: caras.build_glasses(f["root"], tag=tag)
-    R["arms"] = []
+    # Brazos y piernas en 2 segmentos (codo y rodilla) para movimiento natural
+    R["arms"], R["elbows"] = [], []
+    ua = d["A"] * 0.5
     for sx in (-1, 1):
         sh = empty(f"hombro{sx}{tag}", (d["tw"] * 0.9 * sx, 0, d["th"] * 1.45), body)
-        capsule(f"brazo{sx}{tag}", (0, 0, 0.02), d["A"], d["ar"], mTop, sh)
-        sphere(f"mano{sx}{tag}", (0, 0, -d["A"] - 0.03), (d["ar"] * 1.1,) * 3, mSkin, sh)
-        R["arms"].append(sh)
-    R["legs"] = []
+        capsule(f"brazo{sx}{tag}", (0, 0, 0.02), ua + 0.02, d["ar"], mTop, sh)
+        el = empty(f"codo{sx}{tag}", (0, 0, -ua), sh)
+        sphere(f"codo_m{sx}{tag}", (0, 0, 0), (d["ar"] * 0.98,) * 3, mTop, el, 0)
+        capsule(f"antebrazo{sx}{tag}", (0, 0, 0.0), ua, d["ar"] * 0.92, mTop, el)
+        sphere(f"mano{sx}{tag}", (0, 0, -ua - 0.03), (d["ar"] * 1.1,) * 3, mSkin, el)
+        R["arms"].append(sh); R["elbows"].append(el)
+    R["legs"], R["knees"] = [], []
+    lt = (d["L"] + d["th"] * 0.25) * 0.5
     for sx in (-1, 1):
         hp = empty(f"cadera{sx}{tag}", (d["tw"] * 0.42 * sx, 0, d["th"] * 0.25), hips)
-        capsule(f"pierna{sx}{tag}", (0, 0, 0), d["L"] + d["th"] * 0.25, d["lr"], mBot, hp)
-        sphere(f"pie{sx}{tag}", (0, -0.05, -d["L"] - d["th"] * 0.25 - 0.02), (d["lr"] * 1.15, d["lr"] * 1.6, 0.06), mShoe, hp)
-        R["legs"].append(hp)
+        capsule(f"muslo{sx}{tag}", (0, 0, 0), lt + 0.02, d["lr"], mBot, hp)
+        kn = empty(f"rodilla{sx}{tag}", (0, 0, -lt), hp)
+        sphere(f"rodilla_m{sx}{tag}", (0, 0, 0), (d["lr"] * 0.98,) * 3, mBot, kn, 0)
+        capsule(f"pierna{sx}{tag}", (0, 0, 0), lt, d["lr"] * 0.95, mBot, kn)
+        sphere(f"pie{sx}{tag}", (0, -0.05, -lt - 0.02), (d["lr"] * 1.15, d["lr"] * 1.6, 0.06), mShoe, kn)
+        R["legs"].append(hp); R["knees"].append(kn)
+    d = dict(d, ua=ua, lt=lt)
+    R["d"] = d
     R["base"] = dict(hz=hz, loc=tuple(loc), hunch=d["hunch"])
     return R
