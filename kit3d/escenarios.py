@@ -8,7 +8,7 @@ import props
 HORAS = {
     #        sol energía, color sol,      ángulo,      mundo,          cielo ventana,   lámparas
     "dia":   dict(e=3.0, col=(1, .95, .85), rot=(50, -25, -35), world=(250, 235, 220), sky=(140, 205, 250), lamp=0.0),
-    "tarde": dict(e=2.6, col=(1, .72, .5), rot=(75, -20, -60), world=(250, 200, 170), sky=(255, 170, 120), lamp=0.4),
+    "tarde": dict(e=2.4, col=(1, .62, .4), rot=(75, -20, -60), world=(255, 185, 140), sky=(255, 170, 120), lamp=0.4),
     "noche": dict(e=0.9, col=(.55, .6, 1), rot=(55, -25, -35), world=(90, 95, 150), sky=(35, 45, 100), lamp=1.0),
 }
 ESCENARIOS = ["dormitorio", "living", "cocina", "calle", "aula", "oficina", "super", "laboratorio", "hospital", "espacio", "fondo", "carcel", "desierto", "bosque", "playa", "cancha", "banco", "techo", "piel"]
@@ -24,7 +24,7 @@ def luz(S, hora):
 
 def lampara(loc, H, col=(1, .8, .55), energy=90):
     if H["lamp"] <= 0: return
-    p = bpy.data.lights.new("lamp", "POINT"); p.energy = energy * H["lamp"]; p.color = col; p.shadow_soft_size = 0.4
+    p = bpy.data.lights.new("lamp", "POINT"); p.energy = energy * H["lamp"] * 0.55; p.color = col; p.shadow_soft_size = 1.5
     o = bpy.data.objects.new("lamp", p); bpy.context.scene.collection.objects.link(o); o.location = loc
 
 def ventana(x, z, w, h, H, y=2.13, astro=True):
@@ -64,7 +64,10 @@ def cuarto(H, piso=(176, 118, 82), pared=(255, 214, 170), pared2=(240, 190, 150)
     box("zocalo", (0, 2.14, 0.08), (8, 0.05, 0.16), toon("zocalo", (240, 236, 250), 0.8, False), 0, 0)
     box("pared_izq", (-2.6, 0.5, 1.8), (0.1, 6, 3.8), toon("pared2", pared2, 0.85, False), 0, 0)
 
-def build(name, hora="dia"):
+EMOCION = {"feliz": (255, 205, 90), "triste": (110, 150, 220), "enojo": (235, 90, 80), "miedo": (150, 110, 200),
+           "calma": (140, 210, 160), "sorpresa": (255, 150, 200), "neutral": (230, 225, 215)}
+
+def build(name, hora="dia", color=None):
     S = bpy.context.scene; H = luz(S, hora); info = dict(spot=(0.1, 0.45, 0), entrada=(-0.9, 0.45, 0),
                                                        cam=((0.0, -3.0, 1.25), (0.0, 0.6, 0.85)))
     if name == "dormitorio":
@@ -275,7 +278,7 @@ def build(name, hora="dia"):
         box("bandera", (-1.1, 1.5, 1.4), (0.55, 0.02, 0.35), toon("bandera", (250, 200, 60), 0.75), 0.008, 0.005)
         info.update(spot=(0.1, 0.5, 0), entrada=(-1.4, 0.4, 0), cam=((0.2, -3.6, 1.5), (0.0, 1.0, 1.2)))
     elif name == "fondo":
-        col = (255, 205, 90)
+        col = tuple(color) if color else (255, 205, 90)
         S.world.node_tree.nodes["Background"].inputs[0].default_value = c(*col)
         box("fondo_piso", (0, 1.0, -0.05), (20, 12, 0.1), flat("fondo_p", col, 1.0), 0, 0)
         box("fondo_pared", (0, 4.0, 3.0), (20, 0.1, 8), flat("fondo_w", col, 1.0), 0, 0)
@@ -364,13 +367,19 @@ def build(name, hora="dia"):
                 for j in range(40): sphere(f"hincha{k}{j}", (-7.8 + j * 0.4 + r.uniform(-0.1, 0.1), 7.75 + k * 0.6, 0.85 + k * 1.0), (0.12,) * 3, flat(f"hincha{j % 5}", [(230, 80, 80), (80, 130, 230), (250, 210, 70), (250, 250, 250), (120, 200, 120)][(j + k) % 5]), None, 0, 10)
             for sx in (-1, 1):
                 capsule(f"torre{sx}", (6.5 * sx, 7.0, 6.0), 6.0, 0.1, toon("metal", (120, 120, 130), 0.7))
-                box(f"reflector{sx}", (6.5 * sx, 6.9, 6.2), (1.0, 0.1, 0.6), flat("reflector", (255, 250, 220), 3.0 if H["lamp"] else 1.2), 0.01, 0)
+                box(f"reflector{sx}", (6.5 * sx, 6.9, 6.2), (1.0, 0.1, 0.6), flat("reflector", (255, 250, 220), 4.0 if H["lamp"] else 1.2), 0.01, 0)
+                if H["lamp"]:
+                    for k, rr in enumerate((1.0, 1.6)):
+                        sin_lineas(sphere(f"halo{sx}{k}", (6.5 * sx, 6.85, 6.2), (rr, 0.02, rr * 0.7), flat(f"halo{k}", (255, 245, 200) if k == 0 else (200, 200, 170), 1.0), None, 0, 32))
                 if H["lamp"]:
                     sp = bpy.data.lights.new("ref", "SPOT"); sp.energy = 2500; sp.spot_size = math.radians(70)
                     o = bpy.data.objects.new("ref", sp); bpy.context.scene.collection.objects.link(o); o.location = (6.5 * sx, 6.5, 6.0); o.rotation_euler = (math.radians(-55), math.radians(30 * sx), 0)
             sphere("pelota", (-0.9, -0.5, 0.16), (0.16,) * 3, pattern("pelota", (250, 250, 250), (40, 40, 46), "cuadros", 14.0), None, 0.01, 24)
             info.update(spot=(0.0, 1.0, 0), entrada=(-1.4, 0.7, 0), cam=((0.2, -4.4, 1.6), (0.0, 1.4, 1.2)))
         elif name == "techo":
+            if H["lamp"] >= 1:
+                sphere("luna_t", (-3.0, 11.6, 7.5), (0.8, 0.05, 0.8), flat("luna", (255, 245, 210), 2.2), None, 0, 32)
+                sphere("luna_c", (-2.75, 11.55, 7.7), (0.15, 0.03, 0.15), flat("crater_l", (235, 225, 190), 1.6), None, 0, 16)
             box("losa", (0, 1.5, -0.05), (12, 7, 0.1), toon("losa", (190, 185, 180), 0.8, False), 0, 0)
             box("borde", (0, 4.9, 0.25), (12, 0.2, 0.5), toon("borde", (220, 210, 200), 0.8), 0.012, 0.02)
             for i in range(3):

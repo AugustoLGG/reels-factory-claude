@@ -1,0 +1,54 @@
+{
+  "titulo": "Lunes (gag de prueba, ~23 s, sin voz)",
+  "personajes": {
+    "tomi": {"id": 205, "tipo": "adulto", "traje": "pijama", "gorro": null, "pelo": ["parado", "castano"]}
+  },
+  "tomas": [
+    {"dur": 3.5, "escenario": "dormitorio", "hora": "dia",
+     "camara": {"plano": "medio", "a": "tomi", "mov": "acercar"},
+     "en": {"tomi": [0.1, 0.45]},
+     "props": [{"tipo": "reloj_digital", "mano": "tomi", "hora": "07:00", "t": 0.0, "rot": [-20, 0, 180]}],
+     "acciones": [{"quien": "tomi", "t": 0, "anim": "celular"}, {"quien": "tomi", "t": 0, "expr": "cansado"}],
+     "efectos": [{"tipo": "bateria", "sobre": "tomi", "t": 1.2, "puntos": [[0, 5], [2, 3]], "size": 0.7}]},
+
+    {"dur": 3.5, "escenario": "cocina", "hora": "dia",
+     "camara": {"plano": "general"},
+     "en": {"tomi": [-0.3, 0.9]},
+     "props": [{"tipo": "taza", "mano": "tomi", "rot": [-90, 0, 0]}],
+     "acciones": [{"quien": "tomi", "t": 0, "anim": "celular"}, {"quien": "tomi", "t": 0, "expr": "cansado"},
+                  {"quien": "tomi", "t": 2.4, "anim": "saltar"}, {"quien": "tomi", "t": 2.4, "expr": "feliz"}],
+     "efectos": [{"tipo": "bateria", "sobre": "tomi", "t": 0, "puntos": [[0, 3], [0.8, 3], [2.3, 100]], "size": 0.7},
+                 {"tipo": "brillo", "en": [0.3, 0.5, 1.9], "t": 2.3, "size": 0.35}]},
+
+    {"dur": 3.0, "escenario": "calle", "hora": "dia",
+     "camara": {"plano": "general", "mov": "paneo"},
+     "en": {"tomi": [-1.8, 0.7]},
+     "props": [{"tipo": "maletin", "mano": "tomi", "escala": 0.9, "rot": [0, 0, 90]}],
+     "acciones": [{"quien": "tomi", "t": 0, "anim": "correr", "hasta": [1.4, 0.7], "dur": 3.0}, {"quien": "tomi", "t": 0, "expr": "feliz"}],
+     "efectos": [{"tipo": "bateria", "sobre": "tomi", "t": 0, "puntos": [[0, 100]], "size": 0.7}]},
+
+    {"dur": 4.5, "escenario": "oficina", "hora": "dia",
+     "camara": {"plano": "general"},
+     "en": {"tomi": [-1.5, 0.4]},
+     "props": [{"tipo": "calendario", "en": [0.85, 1.3, 1.3], "escala": 2.0, "dia": "VIE", "num": "7", "paginas": [[2.4, "SÁB", "8"]]},
+               {"tipo": "cartel", "en": [1.7, 0.6, 0], "txt": "CERRADO", "escala": 0.8, "giro": -20}],
+     "acciones": [{"quien": "tomi", "t": 0, "anim": "caminar", "hasta": [-0.2, 0.6], "dur": 1.4},
+                  {"quien": "tomi", "t": 1.4, "anim": "pensar"},
+                  {"quien": "tomi", "t": 2.7, "anim": "asustarse"}, {"quien": "tomi", "t": 2.7, "expr": "sorpresa"}],
+     "efectos": [{"tipo": "nube_pensamiento", "sobre": "tomi", "t": 1.5, "txt": "¿Y todos?", "size": 1.0},
+                 {"tipo": "signo", "sobre": "tomi", "t": 2.8, "txt": "!", "size": 0.6}]},
+
+    {"dur": 3.0, "escenario": "fondo", "emocion": "triste",
+     "camara": {"plano": "primer_plano", "a": "tomi", "mov": "acercar"},
+     "en": {"tomi": [0.1, 0.45]},
+     "acciones": [{"quien": "tomi", "t": 0, "expr": "sonrisa_falsa"}],
+     "efectos": [{"tipo": "bateria", "sobre": "tomi", "t": 0, "puntos": [[0, 100], [0.6, 100], [1.6, 1]], "size": 0.55}]},
+
+    {"dur": 4.0, "escenario": "dormitorio", "hora": "dia",
+     "camara": {"plano": "general"},
+     "en": {"tomi": [-0.4, 0.7]},
+     "acciones": [{"quien": "tomi", "t": 0.3, "anim": "tropezar"}, {"quien": "tomi", "t": 0.3, "expr": "cansado"}],
+     "efectos": [{"tipo": "poof", "en": [-0.4, 0.4, 0.9], "t": 0, "size": 0.9},
+                 {"tipo": "nube_pensamiento", "en": [0.3, 0.3, 1.6], "t": 2.0, "txt": "zzz", "size": 0.8}]}
+  ]
+}

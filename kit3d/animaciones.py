@@ -79,7 +79,7 @@ def pose(R, name, t, blink=True):
             c = sm(u / 0.3); crouch(R, 0.7 * c)
             for i in (0, 1): arm(R, i, 45 * c, 0, -20)
         elif u < 0.9:                                                   # vuelo
-            v = (u - 0.3) / 0.6; jz = 0.6 * math.sin(math.pi * v); sq = 1 + 0.12 * math.sin(math.pi * v)
+            v = (u - 0.3) / 0.6; jz = 0.6 * R["base"].get("salto", 1.0) * math.sin(math.pi * v); sq = 1 + 0.12 * math.sin(math.pi * v)
             tuck = math.sin(math.pi * v) ** 2
             for i in (0, 1): leg(R, i, -30 * tuck, 70 * tuck); arm(R, i, -40, 150 * math.sin(math.pi * v), -20)
             e = caras.expr("feliz")

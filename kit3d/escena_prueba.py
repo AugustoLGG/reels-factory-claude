@@ -30,9 +30,10 @@ rain = efectos.lluvia((0, -0.5, 1.6), "_ll", w=4.5, h=3.6, n=70) if hora == "noc
 extra = []
 if esc == "laboratorio": extra.append((efectos.humo((-0.7, 1.8, 1.4), "_lab"), 0.0))
 if esc == "fondo":
-    extra.append((efectos.cuenta_regresiva((0.55, -0.3, 1.95), 3, "_cr", (255, 255, 255), 0.7), 0.3))
-    extra.append((efectos.barra((-0.15, -0.3, 2.35), "_bar", w=1.0, dur=3.0), 1.6))
+    extra.append((efectos.cuenta_regresiva((0.4, -0.3, 1.85), 3, "_cr", (255, 255, 255), 0.6), 0.3))
+    extra.append((efectos.barra((-0.1, -0.3, 2.2), "_bar", w=0.8, dur=3.0), 1.6))
 if esc == "piel": R["root"].scale = (0.001,) * 3                 # en la piel no hay persona: solo ácaros
+if esc == "espacio": R["base"]["salto"] = 2.2          # gravedad lunar
 if esc == "espacio": extra.append((efectos.brillo((1.2, 0.5, 2.0), "_esp", size=0.35), 0.0))
 os.makedirs(out, exist_ok=True)
 sm = an.sm

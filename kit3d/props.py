@@ -23,6 +23,7 @@ def celular(tag="", pantalla="chat"):
     P = empty("celular" + tag)
     box("cel_cuerpo" + tag, (0, 0, 0), (0.12, 0.018, 0.23), toon("cel", (40, 40, 50), 0.7), 0.006, 0.012, P)
     box("cel_pantalla" + tag, (0, -0.0095, 0.004), (0.104, 0.002, 0.198), flat("pantalla", (235, 240, 250), 1.1), 0, 0, P)
+    if pantalla is None: return P
     if pantalla == "chat":
         for i, (x, z, w, col) in enumerate(((-0.018, 0.07, 0.06, (255, 255, 255)), (0.02, 0.035, 0.055, (130, 220, 140)),
                                             (-0.012, 0.0, 0.07, (255, 255, 255)), (0.022, -0.04, 0.05, (130, 220, 140)))):
@@ -162,7 +163,133 @@ def auto(tag="", col=(230, 70, 60)):
         sphere(f"faro{sy}{tag}", (-1.8, 0.55 * sy, 0.62), (0.03, 0.14, 0.1), flat("faro", (255, 250, 200), 1.5), P, 0.006, 16)
     return P
 
-CATALOGO = ["celular", "llaves", "billete", "moneda", "maletin", "caja", "cartel", "pizza", "hamburguesa", "manzana",
+UPD = {}   # props animados: nombre del objeto raíz -> update(t)
+
+def reloj_digital(tag="", hora="07:00", col=(255, 70, 60)):
+    """Despertador digital; con UPD titila y vibra cuando 'suena' (t >= 0)."""
+    P = empty("reloj_d" + tag)
+    box("reloj_cuerpo" + tag, (0, 0, 0.09), (0.34, 0.14, 0.18), toon("reloj_d", (60, 60, 72), 0.7), 0.008, 0.04, P)
+    box("reloj_pantalla" + tag, (0, -0.072, 0.09), (0.28, 0.004, 0.12), flat("reloj_neg", (20, 20, 26)), 0, 0, P)
+    txt = texto("reloj_txt" + tag, P, hora, (0, -0.076, 0.088), 0.1, col, extrude=0.0)
+    txt.data.materials[0] = flat("reloj_num", col, 2.2)
+    def update(t):
+        on = t < 0 or int(t * 4) % 2 == 0; txt.hide_render = not on
+        P.rotation_euler.z = math.radians(6 * math.sin(t * 50)) if t >= 0 else 0
+    UPD[P.name] = update
+    return P
+
+def bateria(tag="", pct=50):
+    """Pila grande con nivel y %. Cambiar nivel con set_bateria(P, pct)."""
+    P = empty("bateria" + tag)
+    box("bat_casco" + tag, (0, 0, 0), (0.5, 0.06, 0.26), toon("bat_casco", (250, 250, 250), 0.85), 0.012, 0.04, P)
+    box("bat_punta" + tag, (0.28, 0, 0), (0.05, 0.05, 0.12), toon("bat_casco", (250, 250, 250), 0.85), 0.008, 0.01, P)
+    L = empty("bat_nivel" + tag, (-0.22, -0.035, 0), P)
+    box("bat_lleno" + tag, (0.5, 0, 0), (1.0, 0.01, 0.2), flat("bat_verde", (90, 210, 110), 1.1), 0, 0, L)
+    t = texto("bat_txt" + tag, P, f"{pct}%", (0, -0.05, 0.27), 0.22, (40, 20, 30), extrude=0.0)
+    P["pct"] = pct; set_bateria(P, pct); return P
+
+def set_bateria(P, pct):
+    pct = max(0, min(100, pct)); tag = P.name[len("bateria"):]
+    L = bpy.data.objects["bat_nivel" + tag]; L.scale = (max(0.001, 0.44 * pct / 100), 1, 1)
+    col = (230, 70, 60) if pct < 20 else (250, 200, 60) if pct < 50 else (90, 210, 110)
+    bpy.data.objects["bat_lleno" + tag].data.materials[0] = flat(f"bat{col}", col, 1.1)
+    bpy.data.objects["bat_txt" + tag].data.body = f"{int(round(pct))}%"
+
+def celular_app(tag="", toques=(0.4, 1.0, 1.6)):
+    """Celular con una app (tarjetas y botón) y un dedo que toca en los tiempos 'toques'."""
+    P = celular(tag, pantalla=None)
+    for i, (z, col) in enumerate(((0.07, (255, 120, 90)), (0.025, (120, 180, 255)), (-0.02, (120, 210, 140)))):
+        box(f"tarjeta{i}{tag}", (0, -0.0115, z), (0.09, 0.002, 0.035), flat(f"tarj{col}", col, 1.05), 0, 0.004, P)
+    boton = box("boton_app" + tag, (0, -0.0115, -0.07), (0.06, 0.002, 0.025), flat("boton_app", (255, 200, 60), 1.1), 0, 0.006, P)
+    D = empty("dedo" + tag, (0.02, -0.05, -0.07), P)
+    capsule("dedo_m" + tag, (0, 0, 0.12), 0.12, 0.018, toon("piel", (255, 206, 168), 0.72), D, 0.006).rotation_euler = (math.radians(-60), 0, 0)
+    def update(t):
+        k = 0.0
+        for tt in toques:
+            if 0 <= t - tt < 0.25: k = math.sin(math.pi * (t - tt) / 0.25)
+        D.location.y = -0.05 + 0.035 * k
+        boton.scale = (1 - 0.15 * k, 1, 1 - 0.15 * k)
+    UPD[P.name] = update
+    return P
+
+def calendario(tag="", dia="LUN", num="7", paginas=None):
+    """Calendario de hojas. 'paginas' = [(t, dia, num), ...] para que pase hojas con un flip."""
+    P = empty("calendario" + tag)
+    box("cal_base" + tag, (0, 0, 0), (0.5, 0.04, 0.6), toon("cal_base", (250, 250, 248), 0.85), 0.012, 0.02, P)
+    box("cal_tope" + tag, (0, -0.02, 0.24), (0.5, 0.02, 0.14), flat("cal_rojo", (220, 60, 60), 1.05), 0, 0.01, P)
+    d = texto("cal_dia" + tag, P, dia, (0, -0.05, 0.235), 0.16, (255, 255, 255), extrude=0.0)
+    n = texto("cal_num" + tag, P, num, (0, -0.05, -0.06), 0.34, (40, 30, 40), extrude=0.0)
+    hoja = empty("cal_hoja_piv" + tag, (0, -0.03, 0.17), P)
+    box("cal_hoja" + tag, (0, 0, -0.2), (0.5, 0.005, 0.4), toon("cal_hoja", (250, 250, 248), 0.85), 0.006, 0, hoja)
+    pags = sorted(paginas or [])
+    def update(t):
+        cur = None; flip = 0.0
+        for tt, dd, nn in pags:
+            if t >= tt: cur = (dd, nn)
+            if 0 <= t - tt < 0.35: flip = (t - tt) / 0.35
+        if cur: d.data.body, n.data.body = cur
+        hoja.hide_render = flip <= 0; hoja.rotation_euler.x = math.radians(-170 * flip)
+    UPD[P.name] = update
+    return P
+
+def registradora(tag="", col=(110, 160, 200)):
+    """Caja registradora con cajón que se abre y ticket que sale (UPD: t = momento de cobrar)."""
+    P = empty("registradora" + tag); m = toon("registradora", col, 0.72)
+    box("reg_cuerpo" + tag, (0, 0, 0.18), (0.6, 0.5, 0.26), m, 0.012, 0.03, P)
+    T = empty("reg_tecl" + tag, (0, -0.05, 0.33), P); T.rotation_euler = (math.radians(25), 0, 0)
+    box("reg_teclado" + tag, (0, 0, 0), (0.45, 0.3, 0.06), m, 0.01, 0.02, T)
+    for i in range(3):
+        for j in range(4): box(f"tecla{i}{j}{tag}", (-0.15 + j * 0.1, -0.08 + i * 0.08, 0.035), (0.07, 0.06, 0.02), toon("tecla", (245, 245, 245), 0.8), 0.004, 0.005, T)
+    box("reg_visor" + tag, (0, 0.15, 0.5), (0.3, 0.06, 0.14), toon("reg_visor", (40, 40, 50), 0.7), 0.008, 0.02, P)
+    vis = texto("reg_num" + tag, P, "$0", (0, 0.115, 0.5), 0.09, (90, 255, 140), extrude=0.0); vis.data.materials[0] = flat("reg_num", (90, 255, 140), 2.0)
+    C = empty("reg_cajon" + tag, (0, 0, 0.02), P)
+    box("cajon_r" + tag, (0, -0.15, 0.03), (0.55, 0.3, 0.06), toon("cajon_r", tuple(int(v * 0.8) for v in col), 0.72), 0.008, 0.01, C)
+    for i, (x, cc) in enumerate(((-0.15, (120, 200, 120)), (0.0, (150, 220, 140)), (0.15, (240, 200, 70)))): box(f"plata{i}{tag}", (x, -0.15, 0.06), (0.1, 0.2, 0.02), flat(f"plata{i}", cc), 0, 0, C)
+    tk = empty("ticket_piv" + tag, (0.2, 0.0, 0.32), P)
+    box("ticket" + tag, (0, 0, 0.5), (0.08, 0.005, 1.0), flat("ticket", (255, 255, 250)), 0.004, 0, tk)
+    def update(t):
+        u = max(0.0, min(1.0, t / 0.4)); C.location.y = -0.28 * u
+        tk.scale = (1, 1, max(0.001, 0.3 * min(1.0, max(0.0, t) / 1.0)))
+        vis.data.body = "$0" if t < 0 else "$1.250"
+    UPD[P.name] = update
+    return P
+
+def ramo(tag="", cols=((240, 80, 110), (250, 200, 60), (200, 120, 230), (250, 250, 250))):
+    P = empty("ramo" + tag)
+    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.03, radius2=0.12, depth=0.3, location=(0, 0, 0.15))
+    o = bpy.context.object; o.parent = P; finish(o, toon("papel_ramo", (250, 230, 200), 0.8), 0.008, 0)
+    for i in range(7):
+        a = 2 * math.pi * i / 7; r = 0.07 if i else 0.0
+        x, y = math.cos(a) * r, math.sin(a) * r
+        capsule(f"tallo{i}{tag}", (x * 0.6, y * 0.6, 0.38), 0.12, 0.008, toon("tallo", (90, 160, 80), 0.7), P, 0.003)
+        c0 = cols[i % len(cols)]
+        sphere(f"flor{i}{tag}", (x, y, 0.4), (0.05, 0.05, 0.04), toon(f"flor{c0}", c0, 0.75), P, 0.008, 16)
+        sphere(f"centro{i}{tag}", (x, y - 0.03, 0.41), (0.018, 0.01, 0.018), flat("centro_flor", (250, 210, 60)), P, 0, 10)
+    return P
+
+def taza(tag="", col=(230, 90, 80)):
+    """Taza (el vapor se agrega con efectos.vapor sobre ella)."""
+    P = empty("taza" + tag); m = toon("taza", col, 0.75)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.05, depth=0.1, location=(0, 0, 0.05))
+    o = bpy.context.object; o.parent = P; finish(o, m, 0.006, 0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.044, depth=0.005, location=(0, 0, 0.098))
+    o = bpy.context.object; o.parent = P; finish(o, flat("cafe", (110, 70, 45)), 0, 0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.028, minor_radius=0.008, location=(0.055, 0, 0.05), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.object; o.parent = P; finish(o, m, 0.004, 0)
+    return P
+
+def guirnalda(tag="", ancho=3.0, z=2.3, y=2.1):
+    """Decoración de temporada: guirnalda de banderines y lucecitas."""
+    P = empty("guirnalda" + tag, (0, y, z)); cols = [(230, 70, 70), (250, 200, 60), (90, 170, 230), (110, 200, 120)]
+    n = int(ancho / 0.25)
+    for i in range(n):
+        x = -ancho / 2 + i * 0.25; zz = -0.25 * math.sin(math.pi * i / (n - 1))
+        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.08, radius2=0, depth=0.01, location=(x, 0, zz - 0.06), rotation=(math.radians(90), 0, math.radians(90)))
+        o = bpy.context.object; o.parent = P; o.scale = (1, 1.6, 1); finish(o, toon(f"band{i % 4}", cols[i % 4], 0.8), 0.004, 0)
+        sphere(f"luz{i}{tag}", (x + 0.12, -0.01, zz - 0.02), (0.022,) * 3, flat(f"luz{i % 4}", cols[(i + 2) % 4], 2.2), P, 0, 10)
+    return P
+
+CATALOGO = ["reloj_digital", "bateria", "celular_app", "calendario", "registradora", "ramo", "taza", "guirnalda", "celular", "llaves", "billete", "moneda", "maletin", "caja", "cartel", "pizza", "hamburguesa", "manzana",
             "vaso", "botella", "silla", "mesa", "sillon", "puerta", "auto"]
 
 def en_mano(R, prop, i=1, rot=(0, 0, 0), off=(0, -0.03, -0.02)):

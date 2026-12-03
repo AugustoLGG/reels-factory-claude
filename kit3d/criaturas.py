@@ -181,7 +181,7 @@ def acaro(tag, loc=(0, 0, 0), col=(235, 225, 210), escala=0.35):
     for sx in (-1, 1):
         for k in range(4):
             L = empty(f"acaro_l{sx}{k}{tag}", (0.38 * sx, -0.35 + k * 0.24, 0.4), P)
-            o = capsule(f"acaro_pata{sx}{k}{tag}", (0, 0, 0), 0.5, 0.04, m, L, 0.01); L.rotation_euler = (0, math.radians(55 * sx), 0)
+            o = capsule(f"acaro_pata{sx}{k}{tag}", (0, 0, 0), 0.6, 0.075, toon("acaro_pata", (200, 180, 160), 0.7), L, 0.014); L.rotation_euler = (0, math.radians(55 * sx), 0)
             legs.append((L, sx, k))
     def update(t):
         for L, sx, k in legs: L.rotation_euler = (math.radians(20 * math.sin(t * 12 + k * 1.6 + (sx > 0) * 3.1)), math.radians(55 * sx), 0)

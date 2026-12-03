@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import toon, escenarios, generador, animaciones as an, efectos, caras, props, criaturas, ropa
 
+OFFSET = {"signo": (0.18, 2.6), "nube_pensamiento": (0.45, 3.2), "globo": (-0.45, 3.0), "bateria": (0.0, 3.0)}   # (x, alto en radios de cabeza)
 PLANOS = {"general": (4.6, 1.0, 0.0), "medio": (2.5, 0.0, 0.0), "primer_plano": (1.3, 0.0, 0.0)}   # distancia, altura fija (general) o cara
 
 def _personaje(nombre, spec, loc):
@@ -72,30 +73,34 @@ def _separar(Rs, minimo=0.55):
 
 def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
     S = toon.reset(); toon.setup_render(S, W, W * 16 // 9, samples=4, line_px=3.6 * W / 1080)
-    info = escenarios.build(toma["escenario"], toma.get("hora", "dia")); z0 = info["spot"][2]
+    col = toma.get("color") or (escenarios.EMOCION.get(toma["emocion"]) if "emocion" in toma else None)
+    info = escenarios.build(toma["escenario"], toma.get("hora", "dia"), col); z0 = info["spot"][2]
     Rs = {}
     for q, p in toma.get("en", {}).items():
         R = _personaje(q, elenco[q], (p[0], p[1], z0))
         if "escala" in elenco[q]: R["root"].scale = (elenco[q]["escala"],) * 3
+        if "salto" in elenco[q]: R["base"]["salto"] = elenco[q]["salto"]
         Rs[q] = (R, list(p))
-    for pr in toma.get("props", []):
-        o = getattr(props, pr["tipo"])(f"_p{pr['tipo']}{len(pr)}")
-        if "mano" in pr: Rs[pr["mano"]][0].setdefault("en_mano", []).append(o)
-        if "mano" in pr: props.en_mano(Rs[pr["mano"]][0], o, pr.get("lado", 1), rot=(math.radians(-75), 0, 0), off=(0, -0.09, -0.04)); o.scale = (1.6,) * 3
-        else: o.location = tuple(pr.get("en", (0, 0, 0)))
-        if "escala" in pr: o.scale = (pr["escala"],) * 3
-    fx = []
-    for e in toma.get("efectos", []):
-        if "sobre" in e:
-            R = Rs[e["sobre"]][0]; loc = None
+    pupd = []
+    for k, pr in enumerate(toma.get("props", [])):
+        kw = {a: (tuple(map(tuple, v)) if a == "paginas" else v) for a, v in pr.items() if a not in ("tipo", "mano", "lado", "en", "escala", "t", "rot", "giro")}
+        o = getattr(props, pr["tipo"])(f"_p{k}", **kw)
+        if "mano" in pr:
+            Rs[pr["mano"]][0].setdefault("en_mano", []).append(o)
+            props.en_mano(Rs[pr["mano"]][0], o, pr.get("lado", 1), rot=tuple(math.radians(v) for v in pr.get("rot", (-75, 0, 0))), off=(0, -0.09, -0.04)); o.scale = (1.6,) * 3
         else:
-            R = None; loc = tuple(e.get("en", (0, 0, 1)))
-        kw = {k: v for k, v in e.items() if k in ("size", "dur", "w", "h", "n", "desde", "meta")}
-        tg = f"_fx{len(fx)}"
-        if e["tipo"] == "signo": up = efectos.signo(loc or (0, 0, 0), e.get("txt", "!"), tg, **kw)
-        elif e["tipo"] in ("lluvia", "confeti"): up = getattr(efectos, e["tipo"])(loc or (0, -0.5, 1.6), tg, **kw)
-        else: up = getattr(efectos, e["tipo"])(loc or (0, 0, 0), tag=tg, **kw) if e["tipo"] != "cuenta_regresiva" else efectos.cuenta_regresiva(loc, e.get("desde", 3), tg)
-        fx.append((up, e, R, bpy.data.objects.get(f"{'cuenta' if e['tipo'] == 'cuenta_regresiva' else e['tipo']}{tg}")))
+            o.location = tuple(pr.get("en", (0, 0, 0))); o.rotation_euler.z = math.radians(pr.get("giro", 0))
+        if "escala" in pr: o.scale = (pr["escala"],) * 3
+        if o.name in props.UPD: pupd.append((props.UPD[o.name], pr.get("t", 0)))
+    fx = []
+    for k, e in enumerate(toma.get("efectos", [])):
+        R = Rs[e["sobre"]][0] if "sobre" in e else None
+        loc = tuple(e.get("en", (0, 0, 1)))
+        kw = {a: v for a, v in e.items() if a not in ("tipo", "t", "sobre", "en")}
+        if "puntos" in kw: kw["puntos"] = [tuple(p) for p in kw["puntos"]]
+        if "mensajes" in kw: kw["mensajes"] = [tuple(m) for m in kw["mensajes"]]
+        up = getattr(efectos, e["tipo"])(loc, tag=f"_fx{k}", **kw)
+        fx.append((up, e, R, getattr(up, "root", None)))
     cam = bpy.data.cameras.new("cam"); cam.lens = 30; co = bpy.data.objects.new("cam", cam); S.collection.objects.link(co); S.camera = co
     tgt = toon.empty("cam_tgt", (0, 0, 1)); tc = co.constraints.new("TRACK_TO"); tc.target = tgt
     C = toma.get("camara", {}); plano = C.get("plano", "general"); quien = C.get("a"); mov = C.get("mov", "fijo")
@@ -122,10 +127,12 @@ def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
         bpy.context.view_layer.update()
         for up, e, R, root in fx:
             if R is not None and root is not None:                       # el efecto sigue la cabeza del personaje
-                h = R["head"].matrix_world.translation
-                k = 1.6 if plano == "primer_plano" else 2.6
-                root.location = (h.x + 0.18, h.y - 0.25, h.z + R["d"]["hr"] * k)
+                h = R["head"].matrix_world.translation; hr = R["d"]["hr"]
+                dx, dz = OFFSET.get(e["tipo"], (0.18, 2.6))
+                if plano == "primer_plano": dz *= 0.65; dx *= 0.7
+                root.location = (h.x + dx, h.y - 0.3, h.z + hr * dz)
             up(t - e.get("t", 0))
+        for up, t0 in pupd: up(t - t0)
         # cámara
         dist, hfix, _ = PLANOS[plano]
         if quien and quien in Rs:

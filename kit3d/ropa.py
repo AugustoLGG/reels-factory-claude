@@ -118,7 +118,7 @@ def vestir(R, traje="casual", arriba=None, abajo=None, gorro=None, estampado=Non
             sphere("bata" + tag, (0, 0.01, th * 0.97), (tw * 1.07, td * 1.06, th * 1.03), w, body)
             _solapas(R, (235, 235, 240))
             for sx in (-1, 1): box(f"bolsillo_b{sx}{tag}", (tw * 0.5 * sx, -td * 0.93, th * 1.25), (0.1, 0.02, 0.07), toon("bata_b", (235, 235, 240), 0.8), 0.006, 0.01, body)
-            _cone("faldon" + tag, hips, (0, 0, -d["lt"] * 0.55), tw * 1.08, tw * 0.98, d["lt"] * 1.3, w)
+            _cone("faldon" + tag, hips, (0, 0, -d["lt"] * 0.25), tw * 1.06, tw * 0.98, d["lt"] * 0.75, w)
             for sx in (-1, 1):
                 for p in ("brazo", "codo_m", "antebrazo"): _paint(_o(R, p, sx), w)
         elif x == "cruz":
