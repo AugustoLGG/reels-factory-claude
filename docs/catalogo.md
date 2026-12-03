@@ -13,6 +13,8 @@ Render con Blender como módulo de Python (`bpy` 5.3, paquete oficial de la Blen
 | `kit3d/ropa.py` | 17 trajes por capas, 6 gorros, estampados (rayas, lunares, cuadros), mangas/pantalón cortos, mochila |
 | `kit3d/props.py` | 17 props y `en_mano(R, prop, i)` para que cualquier personaje lo agarre |
 | `kit3d/efectos.py` | 7 efectos animados: poof, brillo, impacto, humo, lluvia, confeti, signos de cómic |
+| `kit3d/escenarios.py` | 4 escenarios (dormitorio, living, cocina, calle) × 3 horas (día, tarde, noche), con capas de profundidad |
+| `kit3d/escena_prueba.py` | Escena de 5 s por escenario: un personaje entra caminando y hace una acción |
 | `kit3d/generador.py` | `personaje(id)`: elenco nuevo y reproducible a partir de un número |
 | `kit3d/hojas.py` | Genera las hojas de prueba de este catálogo |
 
@@ -42,7 +44,7 @@ neutral, feliz, risa, triste, llanto, enojo, sorpresa, miedo, duda, asco, sospec
 - Peinados: corto, pelado, largo, colita, parado, rulos, rapado. Extras: bigote, barba, anteojos.
 
 ### Ropa — `ropa.vestir(R, traje, arriba, abajo, gorro, estampado, color2, calzado, mangas, piernas, mochila)`
-Trajes: casual, remera_short, buzo (capucha + bolsillo), campera (con cierre), camisa (cuello + corbata), traje, escolar, vestido, pijama (lunares), medico (bata + cruz), policia (+ gorra), preso (naranja), cocinero (+ gorro), obrero (chaleco + casco), deportivo (rayas + short), heroe (capa + antifaz, diseño propio), cientifico (bata).
+Trajes (pulidos 03/12: traje con solapas, bata con solapas y bolsillos, héroe con emblema, guantes y botas, cocinero con delantal y pañuelo): casual, remera_short, buzo (capucha + bolsillo), campera (con cierre), camisa (cuello + corbata), traje, escolar, vestido, pijama (lunares), medico (bata + cruz), policia (+ gorra), preso (naranja), cocinero (+ gorro), obrero (chaleco + casco), deportivo (rayas + short), heroe (capa + antifaz, diseño propio), cientifico (bata).
 Gorros (`ropa.poner_gorro`): gorra, lana, sombrero, cocinero, policia, casco. El pelo de arriba se oculta solo debajo del gorro.
 Estampados: rayas, lunares, cuadros (en cualquier color con `color2`).
 
@@ -53,8 +55,20 @@ Anclas: todos apoyan en el piso en (0,0,0) salvo los chicos, que se agarran con 
 ### Efectos — `efectos.CATALOGO`
 Cada uno devuelve `update(t)`: poof (aparecer/desaparecer), brillo (titila), impacto (estrella de cómic), humo (sube), lluvia y confeti (en loop, sin contorno), signo ("!", "?", "!?" sobre la cabeza).
 
+### Escenarios — `escenarios.build(nombre, hora)`
+Devuelve `spot` (dónde parar al personaje), `entrada` (desde dónde entra caminando) y `cam` (ubicación y objetivo de cámara sugeridos).
+| id | capas (frente / medio / fondo / exterior) | paleta | anclas |
+|--|--|--|--|
+| dormitorio | silla en primer plano / alfombra, cama, mesita con velador / pared con ventana, estante con libros / cielo con sol o luna | pared durazno, piso madera | spot (0.1, 0.45) |
+| living | plantas en primer plano / sillón, mesa ratona, alfombra / tele, cuadro, lámpara de pie / ventana | verde agua, piso claro | spot (-0.2, 0.4) |
+| cocina | mesa y silla en primer plano / bajo mesada con puertas, anafe con olla / alacena, azulejos a cuadros, heladera | crema y verde, piso de baldosas | spot (-0.3, 0.9) |
+| calle | auto estacionado en primer plano / vereda, farol, árbol / fila de edificios con ventanas / skyline lejano y cielo | edificios pastel; de noche, ventanas prendidas, estrellas y farol | spot (0.3, 0.7), piso de vereda a 0.12 |
+
+Horas (`escenarios.HORAS`): **día** (sol cálido, cielo celeste), **tarde** (luz naranja baja, cielo durazno, lámparas a media potencia), **noche** (luz azulada, lámparas y farol prendidos, estrellas).
+Ayudantes: `ventana()`, `cuadro()`, `planta()`, `lampara()`, `cuarto()` para armar escenarios nuevos rápido.
+
 ### Animaciones — `animaciones.ANIMS`
-idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y amortiguación), asustarse (manos a la cabeza), señalar (otra mano en la cintura), agarrar (se agacha de verdad), tropezar (frena con las manos), reír (manos a la panza), llorar (manos a la cara), bailar. Todas usan codos y rodillas, y cada una trae su expresión y su parpadeo.
+idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y amortiguación), asustarse (brazos arriba y tiembla), señalar (otra mano en la cintura), agarrar (se agacha de verdad), tropezar (frena con las manos), reír (manos a la panza), llorar (manos a la cara), bailar. Todas usan codos y rodillas, y cada una trae su expresión y su parpadeo.
 
 ### Generador
 `generador.personaje(id)` arma cuerpo, piel, peinado y color de pelo, barba, anteojos y ropa. El mismo id da siempre el mismo personaje. `generador.describir(ficha)` lo resume en una línea.
@@ -69,7 +83,8 @@ idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y am
 Para regenerarlas: `python3 -I kit3d/hojas.py cuerpos|caras|elenco|ropa|props|anim|efectos SALIDA`.
 
 ## Rendimiento (2 núcleos, sin GPU)
+**Truco clave:** renderizar a 540x960 y escalar a 1080x1920 con lanczos (ffmpeg) se ve casi igual (el dibujo es plano) y tarda ~9 s por cuadro con escenario completo en vez de ~20 s. Un reel de 30 s se renderiza en ~2 h.
 El generador ahora también elige traje, gorro y estampado. Hoja 1920x1080 con 12 personajes: ~20 s por cuadro. Toma vertical 1080x1920 con escenario: ~20 s por cuadro con contornos. Con muchos personajes la RAM se va: las esferas van sin subdivisión, con 32 segmentos y sombreado suave.
 
 ## Pendiente (próximos bloques)
-3. Escenarios 3D (dormitorio ya probado en `prueba_toon.py`). 4. Animales y criaturas. 5. Efectos (poof, brillo, impacto, lluvia).
+4. Más escenarios: escuela/aula, oficina, supermercado, hospital/laboratorio, espacio, fondo plano para retos. 5. Animales y criaturas. 6. Cárcel, desierto, bosque, playa, cancha.

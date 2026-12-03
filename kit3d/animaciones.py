@@ -98,7 +98,7 @@ def pose(R, name, t, blink=True):
             crouch(R, 0.18 + 0.03 * math.sin(t * 40))
         H.location.z += jz
         up = sm(v / 0.15); tr = 5 * math.sin(t * 45) * (1 if v > 0.5 else 0)
-        for i in (0, 1): arm(R, i, -35 * up, 115 * up + tr * (-1, 1)[i], -75 * up)   # manos a la cabeza
+        for i in (0, 1): arm(R, i, -15 * up, 140 * up + tr * (-1, 1)[i], -30 * up)   # brazos arriba, temblando
         B.rotation_euler.x -= rad(10 * up); Hd.rotation_euler.x -= rad(8 * up)
         e = caras.expr("neutral", "miedo" if v > 0.6 else "sorpresa", sm(v / 0.12))
     elif name == "senalar":
