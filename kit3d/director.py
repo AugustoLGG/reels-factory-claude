@@ -1,0 +1,145 @@
+# Director: arma y renderiza una escena de varias tomas a partir de un guion declarativo (JSON o dict).
+# Uso: python3 -I kit3d/director.py escena.json salida.mp4 [--ancho 540] [--solo-toma N] [--revisar]
+#
+# Formato (ver docs/director.md para el detalle):
+# {
+#   "personajes": {"ana": {"id": 34}, "michi": {"criatura": "gato"}, "beto": {"id": 12, "traje": "buzo"}},
+#   "audio": "voz.mp3",                       # opcional: se mezcla al final
+#   "tomas": [
+#     {"dur": 3.0, "escenario": "living", "hora": "tarde",
+#      "camara": {"plano": "general|medio|primer_plano", "a": "ana", "mov": "fijo|acercar|alejar|seguir|paneo"},
+#      "en": {"ana": [0, 0.4], "michi": [1.2, 0.3]},          # dónde arranca cada uno (x, y); los que no están, no aparecen
+#      "acciones": [
+#        {"quien": "ana", "t": 0, "anim": "celular"},
+#        {"quien": "michi", "t": 0.5, "anim": "caminar", "hasta": [0.5, 0.3], "dur": 1.5},
+#        {"quien": "ana", "t": 2.0, "expr": "sorpresa"},
+#        {"quien": "ana", "t": 2.0, "habla": 1.0},                # mueve la boca 1 s (para sincronizar con la voz)
+#        {"quien": "ana", "t": 0, "mira": "michi"}],
+#      "props": [{"tipo": "celular", "mano": "ana"}],
+#      "efectos": [{"tipo": "signo", "t": 2.0, "sobre": "ana", "txt": "!"}, {"tipo": "poof", "t": 1, "en": [0, 0.4, 0.5]}]}
+#   ]
+# }
+import sys, os, math, json, subprocess, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+import toon, escenarios, generador, animaciones as an, efectos, caras, props, criaturas, ropa
+
+PLANOS = {"general": (4.6, 1.0, 0.0), "medio": (2.5, 0.0, 0.0), "primer_plano": (1.3, 0.0, 0.0)}   # distancia, altura fija (general) o cara
+
+def _personaje(nombre, spec, loc):
+    tag = f"_{nombre}"
+    if "criatura" in spec:
+        fn = getattr(criaturas, spec["criatura"]); kw = {k: tuple(v) for k, v in spec.items() if k in ("col",)}
+        R = fn(tag, loc=loc, **kw)
+    else:
+        over = {k: v for k, v in spec.items() if k in ("tipo", "piel", "pelo", "barba", "anteojos", "traje", "gorro", "estampado")}
+        if "pelo" in over: over["pelo"] = tuple(over["pelo"])
+        R = generador.personaje(spec.get("id", sum(map(ord, nombre))), loc=loc, **over)
+    return R
+
+def _acciones_de(toma, quien):
+    return sorted([a for a in toma.get("acciones", []) if a["quien"] == quien], key=lambda a: a["t"])
+
+def _estado(toma, quien, t, start):
+    """Devuelve (pos, anim, t_anim, expr, habla, mira, moviendo_dir) para un personaje en el instante t."""
+    pos = list(start); anim, t0, expr, habla, mira, mov = "idle", 0.0, None, False, None, None
+    for a in _acciones_de(toma, quien):
+        if a["t"] > t: break
+        if "anim" in a:
+            anim, t0 = a["anim"], a["t"]
+        if "hasta" in a:
+            dur = a.get("dur", 1.5); u = min(1.0, (t - a["t"]) / dur); u2 = an.sm(u)
+            ini = list(pos); fin = a["hasta"]
+            pos = [ini[0] + (fin[0] - ini[0]) * u2, ini[1] + (fin[1] - ini[1]) * u2]
+            if u < 1: mov = (fin[0] - ini[0], fin[1] - ini[1])
+            elif anim in ("caminar", "correr"): anim, t0 = "idle", a["t"] + dur
+        if "expr" in a: expr = a["expr"]
+        if "habla" in a and t < a["t"] + a["habla"]: habla = True
+        if "mira" in a: mira = a["mira"]
+    return pos, anim, t - t0, expr, habla, mira, mov
+
+def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
+    S = toon.reset(); toon.setup_render(S, W, W * 16 // 9, samples=4, line_px=3.6 * W / 1080)
+    info = escenarios.build(toma["escenario"], toma.get("hora", "dia")); z0 = info["spot"][2]
+    Rs = {}
+    for q, p in toma.get("en", {}).items():
+        R = _personaje(q, elenco[q], (p[0], p[1], z0))
+        if "escala" in elenco[q]: R["root"].scale = (elenco[q]["escala"],) * 3
+        Rs[q] = (R, list(p))
+    for pr in toma.get("props", []):
+        o = getattr(props, pr["tipo"])(f"_p{pr['tipo']}{len(pr)}")
+        if "mano" in pr: props.en_mano(Rs[pr["mano"]][0], o, pr.get("lado", 1), rot=(math.radians(-75), 0, 0), off=(0, -0.09, -0.04)); o.scale = (1.6,) * 3
+        else: o.location = tuple(pr.get("en", (0, 0, 0)))
+        if "escala" in pr: o.scale = (pr["escala"],) * 3
+    fx = []
+    for e in toma.get("efectos", []):
+        if "sobre" in e:
+            R = Rs[e["sobre"]][0]; loc = None
+        else:
+            R = None; loc = tuple(e.get("en", (0, 0, 1)))
+        kw = {k: v for k, v in e.items() if k in ("size", "dur", "w", "h", "n", "desde", "meta")}
+        tg = f"_fx{len(fx)}"
+        if e["tipo"] == "signo": up = efectos.signo(loc or (0, 0, 0), e.get("txt", "!"), tg, **kw)
+        elif e["tipo"] in ("lluvia", "confeti"): up = getattr(efectos, e["tipo"])(loc or (0, -0.5, 1.6), tg, **kw)
+        else: up = getattr(efectos, e["tipo"])(loc or (0, 0, 0), tag=tg, **kw) if e["tipo"] != "cuenta_regresiva" else efectos.cuenta_regresiva(loc, e.get("desde", 3), tg)
+        fx.append((up, e, R, bpy.data.objects.get(f"{'cuenta' if e['tipo'] == 'cuenta_regresiva' else e['tipo']}{tg}")))
+    cam = bpy.data.cameras.new("cam"); cam.lens = 30; co = bpy.data.objects.new("cam", cam); S.collection.objects.link(co); S.camera = co
+    tgt = toon.empty("cam_tgt", (0, 0, 1)); tc = co.constraints.new("TRACK_TO"); tc.target = tgt
+    C = toma.get("camara", {}); plano = C.get("plano", "general"); quien = C.get("a"); mov = C.get("mov", "fijo")
+    n = int(round(toma["dur"] * 30)); frames = []
+    for k in range(n):
+        t = k / 30
+        for q, (R, start) in Rs.items():
+            pos, anim, ta, expr, habla, mira, mv = _estado(toma, q, t, start)
+            R["base"]["loc"] = (pos[0], pos[1], z0)
+            if mv: yaw = math.atan2(mv[0], -mv[1])
+            elif mira and mira in Rs:
+                o = Rs[mira][0]["base"]["loc"]; yaw = math.atan2(o[0] - pos[0], -(o[1] - pos[1])) * 0.75
+            else: yaw = math.radians(-12)
+            R["base"]["yaw"] = yaw
+            an.pose(R, anim, ta)
+            if expr or habla:
+                e = caras.expr(expr or "neutral")
+                if habla: e["mo"] = max(e["mo"], 0.25 + 0.45 * abs(math.sin(t * 13)))
+                caras.set_expr(R["face"], e)
+        bpy.context.view_layer.update()
+        for up, e, R, root in fx:
+            if R is not None and root is not None:                       # el efecto sigue la cabeza del personaje
+                h = R["head"].matrix_world.translation
+                root.location = (h.x + 0.25, h.y - 0.25, h.z + R["d"]["hr"] * 2.6)
+            up(t - e.get("t", 0))
+        # cámara
+        dist, hfix, _ = PLANOS[plano]
+        if quien and quien in Rs:
+            R = Rs[quien][0]; h = R["head"].matrix_world.translation
+            fx_, fy_ = h.x, h.y; tz = (h.z + R["d"]["hr"] * 0.8) if plano != "general" else max(0.9, h.z * 0.6)
+        else:
+            fx_, fy_ = info["cam"][1][0], info["cam"][1][1]; tz = info["cam"][1][2]
+        u = an.sm(t / max(0.1, toma["dur"]))
+        d = dist * {"acercar": 1.35 - 0.35 * u, "alejar": 1.0 + 0.35 * u}.get(mov, 1.0)
+        side = {"paneo": -0.6 + 1.2 * u}.get(mov, 0.15)
+        if plano == "general" and not quien:
+            (cx, cy, cz), _t = info["cam"]; co.location = (cx + side * 0.5, cy - 0.9 * (d / dist), cz + 0.15); tgt.location = (fx_, fy_, tz)
+        else:
+            co.location = (fx_ + side * d * 0.4, fy_ - d, tz + 0.15 * d); tgt.location = (fx_, fy_, tz)
+        p = f"{out_dir}/f_{f_ini + k:05d}.png"; toon.render_still(S, p); frames.append(p)
+    return frames
+
+def render(escena, salida, W=540, solo=None):
+    tmp = salida + "_cuadros"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    f = 1; elenco = escena["personajes"]
+    for i, toma in enumerate(escena["tomas"]):
+        if solo is not None and i != solo: f += int(round(toma["dur"] * 30)); continue
+        print(f"toma {i + 1}/{len(escena['tomas'])}", flush=True)
+        f += len(render_toma(toma, elenco, tmp, W, f))
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-start_number", "1", "-i", f"{tmp}/f_%05d.png"]
+    if escena.get("audio") and os.path.exists(escena["audio"]): cmd += ["-i", escena["audio"], "-shortest", "-c:a", "aac"]
+    cmd += ["-vf", "scale=1080:1920:flags=lanczos", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", salida]
+    if solo is None: subprocess.run(cmd, check=True)
+    return tmp
+
+if __name__ == "__main__":
+    esc = json.load(open(sys.argv[1])); out = sys.argv[2]
+    W = int(sys.argv[sys.argv.index("--ancho") + 1]) if "--ancho" in sys.argv else 540
+    solo = int(sys.argv[sys.argv.index("--solo-toma") + 1]) if "--solo-toma" in sys.argv else None
+    render(esc, out, W, solo)

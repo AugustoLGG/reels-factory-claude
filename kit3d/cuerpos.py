@@ -16,7 +16,8 @@ TIPOS = {
 
 def build_human(tag, tipo="nino", piel="durazno", pelo=("corto", "castano"), barba=None, anteojos=False,
                 arriba=(92, 130, 210), abajo=(70, 90, 150), calzado=(250, 240, 230), loc=(0, 0, 0)):
-    d = TIPOS[tipo]; skin = caras.PIEL[piel]; hair = caras.PELO[pelo[1]]
+    d = TIPOS[tipo]; skin = caras.PIEL[piel] if isinstance(piel, str) else tuple(piel)
+    hair = caras.PELO[pelo[1]] if isinstance(pelo[1], str) else tuple(pelo[1])
     mTop, mBot, mShoe = toon("arriba", arriba, 0.75), toon("abajo", abajo, 0.75), toon("calzado", calzado, 0.7)
     mSkin = toon("piel", skin, 0.72)
     R = dict(tag=tag, tipo=tipo, d=d)

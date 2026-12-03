@@ -8,7 +8,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from PIL import Image, ImageDraw, ImageFont
-import toon, cuerpos, caras, generador, animaciones as an, ropa, props, efectos
+import toon, cuerpos, caras, generador, animaciones as an, ropa, props, efectos, criaturas
 
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts", "Poppins-Black.ttf")
 BG = (252, 238, 222)
@@ -110,3 +110,25 @@ elif mode == "efectos":
         sg(t % 2.0)
         for n, up, _ in fx: up(((t + 0.2) % 1.0) if n in ("poof", "impacto") else t)
         p = f"{out}/f_{f:04d}.png"; toon.render_still(S, p); label(p, items, 26)
+elif mode in ("criaturas", "criaturas_anim"):
+    anim = mode == "criaturas_anim"
+    f0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1; f1 = int(sys.argv[4]) if len(sys.argv) > 4 else 90
+    W0, H0 = (960, 540) if anim else (1920, 1080)
+    S = scene(W0, H0); P = ortho(S, 0, 0.95, 9.2, W0, H0); Rs = []; items = []
+    lista = [("gato", criaturas.gato, "caminar"), ("gato naranja", lambda t, loc: criaturas.gato(t, (250, 240, 235), False, loc), "saltar"),
+             ("perro", criaturas.perro, "correr"), ("paloma", criaturas.paloma, "saltar"), ("robot", criaturas.robot, "bailar"),
+             ("monstruo", criaturas.monstruo, "reir"), ("angel", criaturas.angel, "idle"), ("diablito", criaturas.diablito, "asustarse")]
+    lista[1] = ("gata blanca", lista[1][1], "saltar")
+    for i, (n, fn, a) in enumerate(lista):
+        x = -3.85 + i * 1.1
+        R = fn(f"_k{i}", loc=(x, 0, -0.2)); R["base"]["yaw"] = math.radians(-35 if R["d"].get("quad") else -18)
+        Rs.append((R, a)); items.append((P(x, -0.3), n if not anim else f"{n}: {a}"))
+    if not anim:
+        for R, a in Rs: an.pose(R, "idle", 0.5, blink=False)
+        toon.render_still(S, out); label(out, items, 26)
+    else:
+        os.makedirs(out, exist_ok=True)
+        for f in range(f0, f1 + 1):
+            t = (f - 1) / 30
+            for R, a in Rs: an.pose(R, a, t)
+            p = f"{out}/f_{f:04d}.png"; toon.render_still(S, p); label(p, items, 13)

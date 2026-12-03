@@ -1,0 +1,43 @@
+{
+  "personajes": {
+    "ana":   {"id": 34, "traje": "buzo", "gorro": null},
+    "beto":  {"id": 12, "traje": "campera"},
+    "michi": {"criatura": "gato", "escala": 0.75}
+  },
+  "tomas": [
+    {"dur": 3.0, "escenario": "living", "hora": "tarde",
+     "camara": {"plano": "general", "mov": "acercar"},
+     "en": {"ana": [-0.2, 0.4], "michi": [1.6, 0.2]},
+     "props": [{"tipo": "celular", "mano": "ana", "escala": 1.3}],
+     "acciones": [
+       {"quien": "ana", "t": 0, "anim": "celular"},
+       {"quien": "michi", "t": 0.3, "anim": "caminar", "hasta": [0.45, 0.25], "dur": 2.0},
+       {"quien": "michi", "t": 2.3, "mira": "ana"}
+     ]},
+    {"dur": 2.0, "escenario": "living", "hora": "tarde",
+     "camara": {"plano": "primer_plano", "a": "ana", "mov": "acercar"},
+     "en": {"ana": [-0.2, 0.4]},
+     "props": [{"tipo": "celular", "mano": "ana", "escala": 1.3}],
+     "acciones": [
+       {"quien": "ana", "t": 0, "anim": "celular"},
+       {"quien": "ana", "t": 0.6, "anim": "asustarse"},
+       {"quien": "ana", "t": 0.0, "expr": "neutral"},
+       {"quien": "ana", "t": 0.6, "expr": "sorpresa"}
+     ],
+     "efectos": [{"tipo": "signo", "t": 0.7, "sobre": "ana", "txt": "!", "size": 0.5}]},
+    {"dur": 4.0, "escenario": "living", "hora": "tarde",
+     "camara": {"plano": "general", "mov": "paneo"},
+     "en": {"ana": [-0.2, 0.4], "michi": [0.45, 0.25], "beto": [-1.6, 0.6]},
+     "acciones": [
+       {"quien": "beto", "t": 0, "anim": "caminar", "hasta": [-0.9, 0.6], "dur": 1.4},
+       {"quien": "beto", "t": 1.4, "anim": "saludar"},
+       {"quien": "beto", "t": 1.4, "habla": 1.2},
+       {"quien": "ana", "t": 0, "mira": "beto"},
+       {"quien": "ana", "t": 1.0, "anim": "senalar"},
+       {"quien": "ana", "t": 1.2, "habla": 1.0},
+       {"quien": "michi", "t": 2.2, "anim": "saltar"},
+       {"quien": "beto", "t": 2.8, "anim": "reir"}
+     ],
+     "efectos": [{"tipo": "poof", "t": 2.3, "en": [0.45, 0.2, 0.3], "size": 0.5}]}
+  ]
+}

@@ -1,0 +1,55 @@
+# Director — cómo armar una historia
+
+`kit3d/director.py` arma y renderiza una escena de varias tomas a partir de un guion en JSON. Es la pieza que usa el chat de Producción.
+
+```
+python3 -I kit3d/director.py escenas/mi_historia.json salida.mp4 [--ancho 540]
+```
+Renderiza a 540x960 y escala a 1080x1920 (se ve casi igual y tarda la mitad). Si el JSON trae `"audio"`, lo mezcla.
+
+## Estructura del JSON
+```json
+{
+  "personajes": {
+    "ana":   {"id": 34, "traje": "buzo"},
+    "beto":  {"id": 12},
+    "michi": {"criatura": "gato", "escala": 0.75}
+  },
+  "audio": "voz_charlie.mp3",
+  "tomas": [ { ...toma... }, { ...toma... } ]
+}
+```
+
+### Personajes
+- Humanos: `id` del generador (mismo id = mismo personaje en todas las tomas). Se puede pisar: `tipo`, `piel`, `pelo` ([estilo, color]), `barba`, `anteojos`, `traje`, `gorro`, `estampado`.
+- Criaturas: `{"criatura": "gato|perro|paloma|robot|monstruo|angel|diablito"}`, opcional `col` [r,g,b].
+- `escala`: agranda o achica (ej. 0.75 para un gato al lado de un adulto).
+- Antes de usar un id, mirar `docs/usados.md` para no repetir.
+
+### Toma
+| campo | qué es |
+|--|--|
+| `dur` | duración en segundos |
+| `escenario`, `hora` | uno de `escenarios.ESCENARIOS` y `dia/tarde/noche` |
+| `camara` | `plano`: general, medio, primer_plano · `a`: a quién mira (en general, sin `a`, usa la cámara del escenario) · `mov`: fijo, acercar, alejar, paneo |
+| `en` | dónde arranca cada personaje `[x, y]`; solo aparecen los que están acá |
+| `acciones` | lista ordenada por `t` (ver abajo) |
+| `props` | `{"tipo": "celular", "mano": "ana"}` o `{"tipo": "caja", "en": [x, y, z]}`, opcional `escala` |
+| `efectos` | `{"tipo": "signo", "t": 1, "sobre": "ana", "txt": "!"}` (sigue la cabeza) o `{"tipo": "poof", "t": 1, "en": [x, y, z]}` |
+
+### Acciones (todas con `quien` y `t`)
+- `"anim"`: idle, caminar, correr, saltar, asustarse, senalar, agarrar, tropezar, reir, llorar, bailar, celular, saludar, pensar.
+- `"hasta": [x, y]` + `"dur"`: se mueve hasta ahí (con caminar/correr mira hacia donde va y al llegar queda en idle).
+- `"expr"`: fija una expresión (neutral, feliz, risa, triste, llanto, enojo, sorpresa, miedo, duda, asco, sospecha).
+- `"habla": segundos`: mueve la boca, para sincronizar con la voz de Charlie.
+- `"mira": "otro"`: gira el cuerpo hacia otro personaje.
+
+## Cómo pasar de guion a JSON
+1. Partir el guion en tomas de 1,5 a 4 s (un corte cada vez que cambia la idea o la emoción).
+2. Ubicar en el audio de la voz el segundo donde arranca cada frase → ese es el `t` de las acciones de esa toma.
+3. Alternar planos: general (situación) → primer plano (reacción) → medio (diálogo). Nunca dos generales seguidos.
+4. Gancho en los primeros 1,5 s: primer plano con expresión fuerte o un efecto.
+5. Probar una toma sola con un JSON de una toma y `dur` corta antes del render completo.
+
+## Ejemplo
+`escenas/prueba_director.json`: 3 tomas, 9 s, dos personajes y un gato (living de tarde).

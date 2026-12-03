@@ -9,12 +9,14 @@ Render con Blender como módulo de Python (`bpy` 5.3, paquete oficial de la Blen
 | `kit3d/toon.py` | Materiales toon/flat, contornos, primitivas (sphere, capsule, box, polyline), luz de día y render |
 | `kit3d/cuerpos.py` | 6 cuerpos humanos con el mismo rig |
 | `kit3d/caras.py` | Caras por partes, 11 expresiones, 7 peinados, barba/bigote, anteojos, paletas de piel y pelo |
-| `kit3d/animaciones.py` | 11 animaciones que funcionan en cualquier cuerpo |
+| `kit3d/animaciones.py` | 14 animaciones que funcionan en cualquier cuerpo |
 | `kit3d/ropa.py` | 17 trajes por capas, 6 gorros, estampados (rayas, lunares, cuadros), mangas/pantalón cortos, mochila |
 | `kit3d/props.py` | 17 props y `en_mano(R, prop, i)` para que cualquier personaje lo agarre |
 | `kit3d/efectos.py` | 9 efectos animados: poof, brillo, impacto, humo, lluvia, confeti, signos de cómic, cuenta regresiva y barra de porcentaje |
 | `kit3d/escenarios.py` | 11 escenarios (dormitorio, living, cocina, calle, aula, oficina, super, laboratorio, hospital, espacio, fondo) × 3 horas (día, tarde, noche), con capas de profundidad |
 | `kit3d/escena_prueba.py` | Escena de 5 s por escenario: un personaje entra caminando y hace una acción |
+| `kit3d/criaturas.py` | Gato, perro, paloma, robot, monstruo, ángel y diablito con el mismo rig (todas las animaciones y expresiones sirven) |
+| `kit3d/director.py` | Arma y renderiza escenas de varias tomas desde un guion JSON (ver `docs/director.md`) |
 | `kit3d/generador.py` | `personaje(id)`: elenco nuevo y reproducible a partir de un número |
 | `kit3d/hojas.py` | Genera las hojas de prueba de este catálogo |
 
@@ -75,7 +77,19 @@ Horas (`escenarios.HORAS`): **día** (sol cálido, cielo celeste), **tarde** (lu
 Ayudantes: `ventana()`, `cuadro()`, `planta()`, `lampara()`, `cuarto()` para armar escenarios nuevos rápido.
 
 ### Animaciones — `animaciones.ANIMS`
-idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y amortiguación), asustarse (brazos arriba y tiembla), señalar (otra mano en la cintura), agarrar (se agacha de verdad), tropezar (frena con las manos), reír (manos a la panza), llorar (manos a la cara), bailar. Todas usan codos y rodillas, y cada una trae su expresión y su parpadeo.
+idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y amortiguación), asustarse (brazos arriba y tiembla), señalar (otra mano en la cintura), agarrar (se agacha de verdad), tropezar (frena con las manos), reír (manos a la panza), llorar (manos a la cara), bailar, celular (mira el celular en la mano), saludar, pensar. Todas usan codos y rodillas, y cada una trae su expresión y su parpadeo.
+
+### Criaturas — `criaturas.CATALOGO`
+| id | tipo | notas |
+|--|--|--|
+| gato | cuadrúpedo | orejas, bigotes, cola que se mueve sola; `col` y `rayas` (atigrado) |
+| perro | cuadrúpedo | orejas caídas, hocico, lengua, cola |
+| paloma | ave bípeda | alas = brazos (aletean al saltar o asustarse), pico, patas con dedos |
+| robot | humanoide | antena con luz, tornillos, panel con leds |
+| monstruo | humanoide (niño) | cuernos, dientes, manchas, panza; `col` |
+| angel | humanoide | aureola, alas, túnica blanca (diseño propio) |
+| diablito | humanoide (niño) | rojo, cuernos oscuros, cola con punta (diseño propio) |
+Cuadrúpedos: las patas de adelante usan los "brazos" del rig y no se abren al costado. Al lado de un adulto conviene `escala` 0.7-0.8.
 
 ### Generador
 `generador.personaje(id)` arma cuerpo, piel, peinado y color de pelo, barba, anteojos y ropa. El mismo id da siempre el mismo personaje. `generador.describir(ficha)` lo resume en una línea.
@@ -86,13 +100,14 @@ idle (cambia el peso de pierna), caminar, correr, saltar (con anticipación y am
 - Elenco #1 a #12: `docs/hojas/elenco.jpg`
 - Animaciones: `docs/hojas/animaciones.jpg` (un cuadro cada 0,5 s)
 - Escenarios: `docs/hojas/escenarios.jpg` (dormitorio, living, cocina, calle día y noche) y `docs/hojas/escenarios2.jpg` (aula, oficina, super, laboratorio, hospital, espacio, fondo)
+- Criaturas: `docs/hojas/criaturas.jpg` y `docs/hojas/criaturas_anim.jpg`
 - Ropa: `docs/hojas/ropa.jpg` · Props: `docs/hojas/props.jpg` · Efectos: `docs/hojas/efectos.jpg`
 
-Para regenerarlas: `python3 -I kit3d/hojas.py cuerpos|caras|elenco|ropa|props|anim|efectos SALIDA`.
+Para regenerarlas: `python3 -I kit3d/hojas.py cuerpos|caras|elenco|ropa|props|anim|efectos|criaturas|criaturas_anim SALIDA`.
 
 ## Rendimiento (2 núcleos, sin GPU)
 **Truco clave:** renderizar a 540x960 y escalar a 1080x1920 con lanczos (ffmpeg) se ve casi igual (el dibujo es plano) y tarda ~9 s por cuadro con escenario completo en vez de ~20 s. Un reel de 30 s se renderiza en ~2 h.
 El generador ahora también elige traje, gorro y estampado. Hoja 1920x1080 con 12 personajes: ~20 s por cuadro. Toma vertical 1080x1920 con escenario: ~20 s por cuadro con contornos. Con muchos personajes la RAM se va: las esferas van sin subdivisión, con 32 segmentos y sombreado suave.
 
 ## Pendiente (próximos bloques)
-5. Animales y criaturas (gato, perro, ave, paloma, criatura). 6. Cárcel, desierto, bosque, playa, cancha, banco, techo con paneles solares. 7. Primer plano del cuerpo (piel, boca) para datos curiosos.
+6. Cárcel, desierto, bosque, playa, cancha, banco, techo con paneles solares. 7. Primer plano del cuerpo (piel, boca) para datos curiosos.

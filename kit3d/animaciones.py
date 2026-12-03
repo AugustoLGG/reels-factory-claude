@@ -4,7 +4,7 @@
 import math
 import caras
 
-ANIMS = ["idle", "caminar", "correr", "saltar", "asustarse", "senalar", "agarrar", "tropezar", "reir", "llorar", "bailar"]
+ANIMS = ["idle", "caminar", "correr", "saltar", "asustarse", "senalar", "agarrar", "tropezar", "reir", "llorar", "bailar", "celular", "saludar", "pensar"]
 
 def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 def lerp(a, b, t): return a + (b - a) * t
@@ -25,6 +25,8 @@ def _squash(R, sq):
 def arm(R, i, fwd, side=0.0, elbow=-10.0, twist=0.0):
     """fwd: hombro adelante(-)/atrás(+); side: abrir/levantar al costado (+ = arriba); elbow: doblar codo (- = flexión)."""
     sx = (-1, 1)[i]
+    if R["d"].get("quad"):                       # cuadrúpedos: las patas de adelante no se abren y doblan hacia atrás
+        side, twist, elbow = 0.0, 0.0, -elbow * 0.4
     R["arms"][i].rotation_euler = (rad(fwd), rad(-(side + 6) * sx), rad(twist * sx))
     R["elbows"][i].rotation_euler = (rad(elbow), 0, 0)
 
@@ -147,5 +149,20 @@ def pose(R, name, t, blink=True):
         lift = max(0, s)
         leg(R, 0, -25 * lift, 50 * lift + 18 * bounce, 6); leg(R, 1, -25 * max(0, -s), 50 * max(0, -s) + 18 * bounce, 6)
         e = caras.expr("feliz")
+    elif name == "celular":                                             # mira el celular en la mano derecha
+        pose(R, "idle", t, blink); arm(R, 1, -30, 4, -78, -10); Hd.rotation_euler.x += rad(18)
+        e = caras.expr("neutral"); e["pz"] = -0.03; e["eo"] = 0.85
+    elif name == "saludar":
+        pose(R, "idle", t, blink); w = math.sin(t * 10)
+        arm(R, 1, -10, 150, -35 + 25 * w); Hd.rotation_euler.z = rad(-6)
+        e = caras.expr("feliz")
+    elif name == "pensar":
+        pose(R, "idle", t, blink); arm(R, 1, -35, -12, -130); arm(R, 0, -20, -10, -95)
+        Hd.rotation_euler.y = rad(8); e = caras.expr("duda"); e["pz"] = 0.03
+    if R.get("tail"):                            # cola: se mueve sola (más rápido si está contento o corre)
+        fast = name in ("correr", "bailar", "saltar", "reir")
+        R["tail"].rotation_euler.z = rad((25 if fast else 12) * math.sin(t * (14 if fast else 5)))
+    if R.get("wings") and name in ("saltar", "asustarse", "bailar", "correr"):
+        for w in R["wings"]: w.rotation_euler.y = rad(35 * math.sin(t * 22) * (-1 if w.location.x < 0 else 1))
     if blink and e["cl"] < 0.5 and (t % 3.1) < 0.09: e["eo"] = 0.08
     caras.set_expr(R["face"], e)
