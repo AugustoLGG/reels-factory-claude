@@ -34,6 +34,36 @@ def toon(name, rgb, shadow=0.78, spec=True):
     L.new(ramp.outputs[0], mul.inputs[7]); L.new(mul.outputs[2], em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
     MATS[key] = m; return m
 
+def pattern(name, rgb, rgb2, kind="rayas", freq=8.0, shadow=0.78):
+    """Material toon con estampado en coordenadas del objeto: rayas, lunares o cuadros."""
+    key = ("pat", name, rgb, rgb2, kind, freq)
+    if key in MATS: return MATS[key]
+    m = toon(name + "_base", rgb, shadow, False).copy(); m.name = name
+    N = m.node_tree.nodes; L = m.node_tree.links
+    mul = [n for n in N if n.type == "MIX"][0]
+    tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sep.inputs[0])
+    mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    mix.inputs[6].default_value = c(*rgb); mix.inputs[7].default_value = c(*rgb2)
+    if kind == "lunares":
+        vor = N.new("ShaderNodeTexVoronoi"); vor.inputs["Scale"].default_value = freq
+        L.new(tc.outputs["Object"], vor.inputs["Vector"])
+        lt = N.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.28
+        L.new(vor.outputs["Distance"], lt.inputs[0]); fac = lt.outputs[0]
+    else:
+        def band(axis):
+            mm = N.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = freq
+            L.new(sep.outputs[axis], mm.inputs[0])
+            md = N.new("ShaderNodeMath"); md.operation = "PINGPONG"; md.inputs[1].default_value = 1.0
+            L.new(mm.outputs[0], md.inputs[0])
+            gt = N.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.5
+            L.new(md.outputs[0], gt.inputs[0]); return gt.outputs[0]
+        fac = band("Z")
+        if kind == "cuadros":
+            xo = N.new("ShaderNodeMath"); xo.operation = "COMPARE"; xo.inputs[2].default_value = 0.1
+            L.new(fac, xo.inputs[0]); L.new(band("X"), xo.inputs[1]); fac = xo.outputs[0]
+    L.new(fac, mix.inputs[0]); L.new(mix.outputs[2], mul.inputs[6])
+    MATS[key] = m; return m
+
 def flat(name, rgb, strength=1.0):
     key = ("flat", name, rgb, strength)
     if key in MATS: return MATS[key]
@@ -119,6 +149,17 @@ def setup_render(S, w=1080, h=1920, samples=4, lines=True, line_px=3.6):
         ls.select_crease = False
         if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("lin")
         ls.linestyle.color = (0.01, 0.008, 0.012); ls.linestyle.thickness = line_px
+        ls.select_by_collection = True; ls.collection = sin_lineas(); ls.collection_negation = "EXCLUSIVE"
+
+def sin_lineas(*objs):
+    """Colección de objetos sin contorno Freestyle (lluvia, confeti, brillos)."""
+    col = bpy.data.collections.get("sin_lineas")
+    if col is None:
+        col = bpy.data.collections.new("sin_lineas"); bpy.context.scene.collection.children.link(col)
+    for o in objs:
+        for x in [o] + list(o.children_recursive):
+            if x.name not in col.objects: col.objects.link(x)
+    return col
 
 def daylight(S, sky=(250, 235, 220)):
     sun = bpy.data.lights.new("sol", "SUN"); sun.energy = 3.0; sun.color = (1, 0.95, 0.85)

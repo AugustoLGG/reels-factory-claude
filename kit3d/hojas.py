@@ -8,7 +8,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from PIL import Image, ImageDraw, ImageFont
-import toon, cuerpos, caras, generador, animaciones as an
+import toon, cuerpos, caras, generador, animaciones as an, ropa, props, efectos
 
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts", "Poppins-Black.ttf")
 BG = (252, 238, 222)
@@ -69,4 +69,44 @@ elif mode == "anim":
     for f in range(f0, f1 + 1):
         t = (f - 1) / 30
         for R, a in Rs: an.pose(R, a, t)
+        p = f"{out}/f_{f:04d}.png"; toon.render_still(S, p); label(p, items, 26)
+elif mode == "ropa":
+    S = scene(1920, 1400); P = ortho(S, 0, 1.25, 10.4, 1920, 1400); items = []
+    trajes = list(ropa.TRAJES); gorros = {"casual": "gorra", "buzo": "lana", "campera": "sombrero"}
+    for i, tr in enumerate(trajes[:18]):
+        x, z = -4.5 + (i % 9) * 1.12, 2.45 - (i // 9) * 2.75
+        R = cuerpos.build_human(f"_r{i}", ["adulto", "flaco", "robusto", "adolescente"][i % 4], list(caras.PIEL)[i % 6],
+                                (["corto", "largo", "rapado", "colita"][i % 4], list(caras.PELO)[i % 5]), loc=(x, 0, z - 1.25))
+        ropa.vestir(R, tr, gorro=gorros.get(tr))
+        R["base"]["yaw"] = math.radians(-18); an.pose(R, "idle", 0.4 * i, blink=False)
+        items.append((P(x, z - 1.32), tr))
+    toon.render_still(S, out); label(out, items, 24)
+elif mode == "props":
+    S = scene(1920, 1080); P = ortho(S, 0, 0.9, 8.4, 1920, 1080); items = []
+    small = [("celular", 3.2), ("llaves", 3.2), ("billete", 3.0), ("moneda", 3.5), ("pizza", 2.6), ("hamburguesa", 2.4), ("manzana", 2.8), ("vaso", 2.6), ("botella", 2.0)]
+    for i, (n, sc) in enumerate(small):
+        x = -3.6 + i * 0.9; o = getattr(props, n)(f"_{i}"); o.location = (x, 0, 2.3); o.scale = (sc,) * 3
+        if n in ("billete", "pizza"): o.rotation_euler = (math.radians(70), 0, 0)
+        o.rotation_euler.z += math.radians(-20); items.append((P(x, 1.85), n))
+    big = [("maletin", 1.3), ("caja", 1.0), ("cartel", 0.8), ("silla", 0.9), ("mesa", 0.7), ("sillon", 0.65), ("puerta", 0.55), ("auto", 0.38)]
+    for i, (n, sc) in enumerate(big):
+        x = -3.5 + i * 1.0; o = getattr(props, n)(f"_b{i}"); o.location = (x, 0, -0.9); o.scale = (sc,) * 3
+        o.rotation_euler = (math.radians(12), 0, math.radians(-25)); items.append((P(x, -1.05), n))
+    toon.render_still(S, out); label(out, items, 24)
+elif mode == "efectos":
+    f0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1; f1 = int(sys.argv[4]) if len(sys.argv) > 4 else 60
+    S = scene(1920, 1080); P = ortho(S, 0, 0.9, 10.4, 1920, 1080); os.makedirs(out, exist_ok=True)
+    R = generador.personaje(7, loc=(-3.9, 0, -0.7)); R["base"]["yaw"] = math.radians(-18)
+    ph = props.celular("_fx"); props.en_mano(R, ph, 1, rot=(math.radians(-60), 0, 0), off=(0, -0.06, 0.02)); ph.scale = (1.4,) * 3
+    fx = [("poof", efectos.poof((-2.4, -0.5, 0.3), "_a", size=0.7), -2.4), ("brillo", efectos.brillo((-1.1, -0.5, 1.0), "_b", size=0.5), -1.1),
+          ("impacto", efectos.impacto((0.2, -0.5, 1.0), "_c", size=0.8), 0.2), ("humo", efectos.humo((1.5, -0.5, 0.2), "_d"), 1.5),
+          ("lluvia", efectos.lluvia((2.8, 0.0, 1.0), "_e", w=1.0, h=2.6, n=25), 2.8), ("confeti", efectos.confeti((4.1, 0.0, 1.0), "_f", w=1.0, h=2.6, n=25), 4.1)]
+    sg = efectos.signo((-3.7, -0.6, 1.75), "!?", "_g", size=1.0)
+    items = [(P(-3.9, -0.95), "celular+signo")] + [(P(x, -0.95), n) for n, _, x in fx]
+    for f in range(f0, f1 + 1):
+        t = (f - 1) / 30
+        an.pose(R, "idle", t); an.arm(R, 1, -25, 5, -75)
+        caras.set_expr(R["face"], caras.expr("sorpresa"))
+        sg(t % 2.0)
+        for n, up, _ in fx: up(((t + 0.2) % 1.0) if n in ("poof", "impacto") else t)
         p = f"{out}/f_{f:04d}.png"; toon.render_still(S, p); label(p, items, 26)
