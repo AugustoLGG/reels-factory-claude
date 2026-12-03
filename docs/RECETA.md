@@ -24,3 +24,6 @@ Voces ElevenLabs: narrador cjVigY5qzO86Huf0OWal · gato Charlie IKne3meq5aSn9XLy
 
 ## Biblioteca (siguiente)
 Personajes y escenarios como módulos: cada uno en su archivo con función de sprite + ficha (nombre, paleta, expresiones). Registrar usos en docs/usados.md para no repetir combinación personaje+escenario. Meta: 8 personajes × 8 escenarios, rotar combinaciones.
+
+## Estilo 3D toon (desde 02/12/2026)
+Kit nuevo en `kit3d/` (Blender como módulo: `pip install --break-system-packages bpy`, Python 3.13). Ver `docs/catalogo.md`. Correr scripts con `python3 -I kit3d/ARCHIVO.py`.
