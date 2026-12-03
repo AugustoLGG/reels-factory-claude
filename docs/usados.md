@@ -8,3 +8,4 @@ Anotar una fila por video publicado, para no repetir personaje+escenario. Los pe
 | 2026-12-02 | Prueba de estilo 3D toon (no publicada) | Lucho 3D | dormitorio de día | prueba, no cuenta |
 | 2026-12-03 | Escenas de prueba bloque 3 (no publicadas) | #21, #34, #47, #58 | dormitorio día, living tarde, cocina día, calle día y noche | prueba, no cuenta |
 | 2026-12-03 | Escenas de prueba bloque 4 (no publicadas) | #63, #71, #82, #90, #95, #104, #111 | aula, oficina tarde, super, laboratorio, hospital noche, espacio, fondo | prueba, no cuenta |
+| 2026-12-03 | Prueba del director (no publicada) | #34 (ana), #12 (beto), gato | living tarde | prueba, no cuenta |
