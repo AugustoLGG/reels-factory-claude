@@ -5,3 +5,4 @@ cache/
 *.mp4
 .secrets/
 tts/voces.json
+tts/cache/

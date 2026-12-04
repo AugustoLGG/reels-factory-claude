@@ -52,6 +52,7 @@ Automático: si dos personajes quedan a menos de 0,55 m se separan solos; el pro
 ## Voces (decisión del 03/12/2026)
 - **Narrador principal: Antonio** (ElevenLabs). Reemplaza a Charlie.
 - Los demás personajes que hablan usan las voces de **"Mis voces"** de la cuenta, en orden.
+- En el JSON, `"narracion": [{"t": seg, "txt": "...", "voz": "narrador" | personaje}]`; `python3 tts/narrar.py escena.json` genera el mp3 (Antonio + Mis voces, con caché) y lo agrega como `audio`. Después se corre el director con `--seguir` y solo mezcla.
 - `python3 tts/voces.py` lista las voces de la cuenta y arma `tts/voces.json`; después `voces.voz_de("narrador")` da Antonio y `voces.voz_de("personaje", 0/1/2…)` las otras. La clave va en `~/.secrets/eleven`, nunca en el repo.
 
 ## Cómo pasar de guion a JSON
