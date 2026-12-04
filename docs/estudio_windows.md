@@ -26,7 +26,7 @@ Set-Content -NoNewline $HOME\.secrets\eleven "sk_TU_CLAVE"
 Nunca se sube al repo.
 
 ## 4. Probar en local
-Editá `estudio\iniciar.bat`, poné tu mail en `ESTUDIO_EMAIL` y hacele doble clic. Se abre http://localhost:8765.
+Hacé doble clic en `estudio\iniciar.bat` (ya tiene tu mail). Se abre http://localhost:8765.
 Probá **Vista previa rápida** en `gag_lunes` (un cuadro por toma) y después **Renderizar video**. Anotá cuánto tarda: es la medida clave.
 
 ## 5. Publicarlo con login (Cloudflare)
@@ -48,7 +48,7 @@ ingress:
 Login (obligatorio, sin esto el estudio rechaza todo lo que venga de afuera):
 1. https://one.dash.cloudflare.com → **Access → Applications → Add an application → Self-hosted**.
 2. Dominio: `estudio.brainboomshorts.online`.
-3. Política: **Allow** → **Emails** → tu mail. Método de login: **One-time PIN** (te llega un código al mail).
+3. Política: **Allow** → **Emails** → `brainboomshorts.online@gmail.com`. Método de login: **One-time PIN** (te llega un código al mail).
 
 Para usarlo: doble clic en `estudio\iniciar.bat` y en `estudio\tunel.bat`. Entrás desde el celular a https://estudio.brainboomshorts.online.
 
