@@ -1,5 +1,5 @@
 # Director: arma y renderiza una escena de varias tomas a partir de un guion declarativo (JSON o dict).
-# Uso: python3 -I kit3d/director.py escena.json salida.mp4 [--ancho 540] [--solo-toma N] [--seguir]
+# Uso: python3 -I kit3d/director.py escena.json salida.mp4 [--ancho 540] [--solo-toma N] [--seguir] [--prueba]
 #      --seguir: si el render se cortó, retoma desde el último cuadro hecho
 #
 # Formato (ver docs/director.md para el detalle):
@@ -27,6 +27,7 @@ import toon, escenarios, generador, animaciones as an, efectos, caras, props, cr
 
 OFFSET = {"signo": (0.18, 2.6), "nube_pensamiento": (0.45, 3.2), "globo": (-0.45, 3.0), "bateria": (0.0, 3.0)}   # (x, alto en radios de cabeza)
 SEGUIR = "--seguir" in sys.argv
+PRUEBA = "--prueba" in sys.argv   # --prueba: un solo cuadro (el del medio) por toma, sin armar el mp4
 PLANOS = {"general": (4.6, 1.0, 0.0), "medio": (2.5, 0.0, 0.0), "primer_plano": (1.3, 0.0, 0.0)}   # distancia, altura fija (general) o cara
 
 def _personaje(nombre, spec, loc):
@@ -107,7 +108,7 @@ def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
     tgt = toon.empty("cam_tgt", (0, 0, 1)); tc = co.constraints.new("TRACK_TO"); tc.target = tgt
     C = toma.get("camara", {}); plano = C.get("plano", "general"); quien = C.get("a"); mov = C.get("mov", "fijo")
     n = int(round(toma["dur"] * 30)); frames = []
-    for k in range(n):
+    for k in ([n // 2] if PRUEBA else range(n)):
         t = k / 30
         for q, (R, start) in Rs.items():
             pos, anim, ta, expr, habla, mira, mv = _estado(toma, q, t, start)
@@ -162,11 +163,12 @@ def render(escena, salida, W=540, solo=None):
     for i, toma in enumerate(escena["tomas"]):
         if solo is not None and i != solo: f += int(round(toma["dur"] * 30)); continue
         print(f"toma {i + 1}/{len(escena['tomas'])}", flush=True)
-        f += len(render_toma(toma, elenco, tmp, W, f))
+        hechos = render_toma(toma, elenco, tmp, W, f)
+        f += int(round(toma["dur"] * 30)) if PRUEBA else len(hechos)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-start_number", "1", "-i", f"{tmp}/f_%05d.png"]
     if escena.get("audio") and os.path.exists(escena["audio"]): cmd += ["-i", escena["audio"], "-shortest", "-c:a", "aac"]
     cmd += ["-vf", "scale=1080:1920:flags=lanczos", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", salida]
-    if solo is None: subprocess.run(cmd, check=True)
+    if solo is None and not PRUEBA: subprocess.run(cmd, check=True)
     return tmp
 
 if __name__ == "__main__":

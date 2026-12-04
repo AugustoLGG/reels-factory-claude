@@ -1,0 +1,767 @@
+{
+ "titulo": "La pizza misteriosa (relato con escalada, ~47 s)",
+ "personajes": {
+  "fran": {
+   "id": 217,
+   "tipo": "adulto",
+   "traje": "buzo",
+   "pelo": [
+    "corto",
+    "negro"
+   ]
+  },
+  "ruben": {
+   "id": 233,
+   "tipo": "mayor",
+   "traje": "casual",
+   "pelo": [
+    "pelado",
+    "gris"
+   ],
+   "barba": "bigote",
+   "anteojos": true
+  }
+ },
+ "tomas": [
+  {
+   "dur": 3.5,
+   "escenario": "fondo",
+   "emocion": "sorpresa",
+   "camara": {
+    "plano": "primer_plano",
+    "a": "fran",
+    "mov": "acercar"
+   },
+   "en": {
+    "fran": [
+     0.1,
+     0.45
+    ]
+   },
+   "props": [
+    {
+     "tipo": "pizza",
+     "mano": "fran",
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "expr": "sorpresa"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "signo",
+     "sobre": "fran",
+     "t": 0.3,
+     "txt": "!?",
+     "size": 0.6
+    }
+   ]
+  },
+  {
+   "dur": 3.5,
+   "escenario": "calle",
+   "hora": "dia",
+   "camara": {
+    "plano": "general"
+   },
+   "en": {
+    "fran": [
+     -0.6,
+     0.8
+    ]
+   },
+   "props": [
+    {
+     "tipo": "puerta",
+     "en": [
+      -0.6,
+      1.25,
+      0.12
+     ]
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      0.1,
+      0.6,
+      0.13
+     ],
+     "escala": 2.5
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "anim": "caminar",
+     "hasta": [
+      -0.1,
+      0.65
+     ],
+     "dur": 1.2
+    },
+    {
+     "quien": "fran",
+     "t": 1.3,
+     "anim": "agarrar"
+    },
+    {
+     "quien": "fran",
+     "t": 1.3,
+     "expr": "duda"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "signo",
+     "sobre": "fran",
+     "t": 2.0,
+     "txt": "?",
+     "size": 0.6
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "escenario": "living",
+   "hora": "tarde",
+   "camara": {
+    "plano": "medio",
+    "a": "fran"
+   },
+   "en": {
+    "fran": [
+     -0.2,
+     0.4
+    ]
+   },
+   "props": [
+    {
+     "tipo": "calendario",
+     "en": [
+      0.9,
+      1.2,
+      1.4
+     ],
+     "escala": 1.8,
+     "dia": "LUN",
+     "num": "1"
+    },
+    {
+     "tipo": "pizza",
+     "mano": "fran",
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "anim": "bailar"
+    },
+    {
+     "quien": "fran",
+     "t": 0,
+     "expr": "risa"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "brillo",
+     "en": [
+      0.3,
+      0.3,
+      2.2
+     ],
+     "t": 0.5,
+     "size": 0.35
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "escenario": "calle",
+   "hora": "tarde",
+   "camara": {
+    "plano": "medio",
+    "a": "fran",
+    "mov": "acercar"
+   },
+   "en": {
+    "fran": [
+     0.3,
+     0.7
+    ]
+   },
+   "props": [
+    {
+     "tipo": "calendario",
+     "en": [
+      1.2,
+      1.3,
+      1.6
+     ],
+     "escala": 1.8,
+     "dia": "MAR",
+     "num": "2"
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      -0.3,
+      0.55,
+      0.13
+     ],
+     "escala": 2.5
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "anim": "pensar"
+    },
+    {
+     "quien": "fran",
+     "t": 0,
+     "expr": "sospecha"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "nube_pensamiento",
+     "sobre": "fran",
+     "t": 1.2,
+     "txt": "¿8 en punto?",
+     "size": 1.0
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "escenario": "living",
+   "hora": "noche",
+   "camara": {
+    "plano": "general"
+   },
+   "en": {
+    "fran": [
+     -0.2,
+     0.4
+    ]
+   },
+   "props": [
+    {
+     "tipo": "calendario",
+     "en": [
+      0.9,
+      1.2,
+      1.4
+     ],
+     "escala": 1.8,
+     "dia": "MIÉ",
+     "num": "3"
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      0.35,
+      0.3,
+      0.02
+     ],
+     "escala": 2.5
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      0.65,
+      0.35,
+      0.02
+     ],
+     "escala": 2.5,
+     "giro": 40
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0.4,
+     "anim": "asustarse"
+    },
+    {
+     "quien": "fran",
+     "t": 0.4,
+     "expr": "miedo"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "impacto",
+     "en": [
+      0.5,
+      0.2,
+      0.4
+     ],
+     "t": 0.2,
+     "size": 0.6
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "escenario": "techo",
+   "hora": "noche",
+   "camara": {
+    "plano": "medio",
+    "a": "fran",
+    "mov": "acercar"
+   },
+   "en": {
+    "fran": [
+     -0.3,
+     1.2
+    ]
+   },
+   "props": [
+    {
+     "tipo": "celular",
+     "mano": "fran"
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "anim": "celular"
+    },
+    {
+     "quien": "fran",
+     "t": 0,
+     "expr": "sospecha"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "nube_pensamiento",
+     "sobre": "fran",
+     "t": 1.5,
+     "txt": "¿QUIÉN?",
+     "size": 1.0
+    }
+   ]
+  },
+  {
+   "dur": 3.5,
+   "escenario": "calle",
+   "hora": "noche",
+   "camara": {
+    "plano": "general"
+   },
+   "en": {
+    "fran": [
+     0.6,
+     0.7
+    ]
+   },
+   "props": [
+    {
+     "tipo": "puerta",
+     "en": [
+      -0.6,
+      1.25,
+      0.12
+     ]
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      -0.5,
+      0.75,
+      0.13
+     ],
+     "escala": 2.5
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "anim": "idle"
+    },
+    {
+     "quien": "fran",
+     "t": 1.6,
+     "anim": "asustarse"
+    },
+    {
+     "quien": "fran",
+     "t": 1.6,
+     "expr": "miedo"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "poof",
+     "en": [
+      -0.5,
+      0.75,
+      0.4
+     ],
+     "t": 1.4,
+     "size": 0.8
+    },
+    {
+     "tipo": "signo",
+     "sobre": "fran",
+     "t": 1.7,
+     "txt": "!",
+     "size": 0.6
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "escenario": "calle",
+   "hora": "tarde",
+   "camara": {
+    "plano": "general"
+   },
+   "en": {
+    "fran": [
+     -0.6,
+     0.8
+    ],
+    "ruben": [
+     0.5,
+     0.7
+    ]
+   },
+   "props": [
+    {
+     "tipo": "puerta",
+     "en": [
+      -0.6,
+      1.25,
+      0.12
+     ]
+    },
+    {
+     "tipo": "pizza",
+     "mano": "ruben",
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "ruben",
+     "t": 0,
+     "anim": "caminar",
+     "hasta": [
+      0.1,
+      0.7
+     ],
+     "dur": 1.5
+    },
+    {
+     "quien": "fran",
+     "t": 0,
+     "mira": "ruben"
+    },
+    {
+     "quien": "fran",
+     "t": 1.6,
+     "expr": "sorpresa"
+    },
+    {
+     "quien": "ruben",
+     "t": 1.6,
+     "mira": "fran"
+    },
+    {
+     "quien": "ruben",
+     "t": 1.6,
+     "expr": "sorpresa"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "signo",
+     "sobre": "fran",
+     "t": 1.7,
+     "txt": "!",
+     "size": 0.6
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "escenario": "calle",
+   "hora": "tarde",
+   "camara": {
+    "plano": "primer_plano",
+    "a": "ruben"
+   },
+   "en": {
+    "ruben": [
+     0.1,
+     0.7
+    ]
+   },
+   "props": [
+    {
+     "tipo": "pizza",
+     "mano": "ruben",
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "ruben",
+     "t": 0,
+     "expr": "feliz"
+    },
+    {
+     "quien": "ruben",
+     "t": 0.3,
+     "habla": 2.6
+    }
+   ]
+  },
+  {
+   "dur": 3.5,
+   "escenario": "fondo",
+   "emocion": "calma",
+   "camara": {
+    "plano": "primer_plano",
+    "a": "fran",
+    "mov": "acercar"
+   },
+   "en": {
+    "fran": [
+     0.1,
+     0.45
+    ]
+   },
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "expr": "llanto"
+    },
+    {
+     "quien": "fran",
+     "t": 1.5,
+     "expr": "feliz"
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "escenario": "living",
+   "hora": "noche",
+   "camara": {
+    "plano": "general"
+   },
+   "en": {
+    "fran": [
+     -0.6,
+     0.4
+    ],
+    "ruben": [
+     0.3,
+     0.4
+    ]
+   },
+   "props": [
+    {
+     "tipo": "mesa",
+     "en": [
+      -0.15,
+      0.15,
+      0
+     ]
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      -0.3,
+      0.15,
+      0.79
+     ],
+     "escala": 2.0
+    },
+    {
+     "tipo": "pizza",
+     "en": [
+      0.0,
+      0.15,
+      0.79
+     ],
+     "escala": 2.0,
+     "giro": 180
+    }
+   ],
+   "acciones": [
+    {
+     "quien": "fran",
+     "t": 0,
+     "mira": "ruben"
+    },
+    {
+     "quien": "ruben",
+     "t": 0,
+     "mira": "fran"
+    },
+    {
+     "quien": "fran",
+     "t": 0.3,
+     "anim": "reir"
+    },
+    {
+     "quien": "ruben",
+     "t": 0.6,
+     "anim": "reir"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "confeti",
+     "en": [
+      0,
+      0.3,
+      2.6
+     ],
+     "t": 0.5
+    }
+   ]
+  },
+  {
+   "dur": 3.5,
+   "escenario": "living",
+   "hora": "noche",
+   "camara": {
+    "plano": "general"
+   },
+   "en": {
+    "fran": [
+     -1.0,
+     0.5
+    ],
+    "ruben": [
+     0.3,
+     0.4
+    ]
+   },
+   "acciones": [
+    {
+     "quien": "ruben",
+     "t": 0,
+     "expr": "sospecha"
+    },
+    {
+     "quien": "ruben",
+     "t": 0.2,
+     "habla": 1.6
+    },
+    {
+     "quien": "fran",
+     "t": 2.0,
+     "anim": "caer"
+    }
+   ],
+   "efectos": [
+    {
+     "tipo": "signo",
+     "sobre": "ruben",
+     "t": 1.9,
+     "txt": "$",
+     "size": 0.5
+    }
+   ]
+  }
+ ],
+ "narracion": [
+  {
+   "t": 0.2,
+   "txt": "Cinco días seguidos apareció una pizza en mi puerta.",
+   "voz": "narrador"
+  },
+  {
+   "t": 3.7,
+   "txt": "Y nadie la había pedido.",
+   "voz": "narrador"
+  },
+  {
+   "t": 7.2,
+   "txt": "Día uno: un regalo del universo.",
+   "voz": "narrador"
+  },
+  {
+   "t": 11.2,
+   "txt": "Día dos: otra. A las ocho en punto.",
+   "voz": "narrador"
+  },
+  {
+   "t": 15.2,
+   "txt": "Día tres: dos pizzas. Ya era personal.",
+   "voz": "narrador"
+  },
+  {
+   "t": 19.2,
+   "txt": "Día cuatro: me escondí en la terraza a vigilar.",
+   "voz": "narrador"
+  },
+  {
+   "t": 23.7,
+   "txt": "Nunca vi a nadie. Pero la pizza... estaba.",
+   "voz": "narrador"
+  },
+  {
+   "t": 27.2,
+   "txt": "Día cinco: abrí antes. Era don Rubén, el vecino.",
+   "voz": "narrador"
+  },
+  {
+   "t": 31.5,
+   "txt": "¡Te veía tan flaquito, pibe!",
+   "voz": "ruben"
+  },
+  {
+   "t": 35.2,
+   "txt": "Hacía años que nadie se preocupaba por mí.",
+   "voz": "narrador"
+  },
+  {
+   "t": 38.7,
+   "txt": "Desde ese día, cenamos juntos todos los jueves.",
+   "voz": "narrador"
+  },
+  {
+   "t": 42.9,
+   "txt": "Eso sí: hoy pagás vos.",
+   "voz": "ruben"
+  }
+ ],
+ "audio": "escenas/pizza_misteriosa_voz.mp3"
+}
