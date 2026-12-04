@@ -10,3 +10,4 @@ Anotar una fila por video publicado, para no repetir personaje+escenario. Los pe
 | 2026-12-03 | Escenas de prueba bloque 4 (no publicadas) | #63, #71, #82, #90, #95, #104, #111 | aula, oficina tarde, super, laboratorio, hospital noche, espacio, fondo | prueba, no cuenta |
 | 2026-12-03 | Prueba del director (no publicada) | #34 (ana), #12 (beto), gato | living tarde | prueba, no cuenta |
 | 2026-12-03 | Escenas de prueba bloque 6-7 (no publicadas) | #120, #127, #133, #141, #150, #158, #166, ácaros | cárcel, desierto, bosque tarde, playa, cancha noche, banco, techo, piel | prueba, no cuenta |
+| 2026-12-03 | Gag de prueba "Lunes" (no publicado) | #205 (tomi, adulto, pijama) | dormitorio, cocina, calle, oficina, fondo triste | primer video completo con el director |

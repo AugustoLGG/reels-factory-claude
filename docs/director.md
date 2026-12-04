@@ -6,6 +6,7 @@
 python3 -I kit3d/director.py escenas/mi_historia.json salida.mp4 [--ancho 540]
 ```
 Renderiza a 540x960 y escala a 1080x1920 (se ve casi igual y tarda la mitad). Si el JSON trae `"audio"`, lo mezcla.
+Si el render se corta (reinicio de la máquina), volver a correr el mismo comando con `--seguir`: retoma desde el último cuadro hecho. Un gag de 22 s tarda ~1 h 30 min.
 
 ## Estructura del JSON
 ```json

@@ -1,5 +1,6 @@
 # Director: arma y renderiza una escena de varias tomas a partir de un guion declarativo (JSON o dict).
-# Uso: python3 -I kit3d/director.py escena.json salida.mp4 [--ancho 540] [--solo-toma N] [--revisar]
+# Uso: python3 -I kit3d/director.py escena.json salida.mp4 [--ancho 540] [--solo-toma N] [--seguir]
+#      --seguir: si el render se cortó, retoma desde el último cuadro hecho
 #
 # Formato (ver docs/director.md para el detalle):
 # {
@@ -25,6 +26,7 @@ import bpy
 import toon, escenarios, generador, animaciones as an, efectos, caras, props, criaturas, ropa
 
 OFFSET = {"signo": (0.18, 2.6), "nube_pensamiento": (0.45, 3.2), "globo": (-0.45, 3.0), "bateria": (0.0, 3.0)}   # (x, alto en radios de cabeza)
+SEGUIR = "--seguir" in sys.argv
 PLANOS = {"general": (4.6, 1.0, 0.0), "medio": (2.5, 0.0, 0.0), "primer_plano": (1.3, 0.0, 0.0)}   # distancia, altura fija (general) o cara
 
 def _personaje(nombre, spec, loc):
@@ -147,11 +149,15 @@ def render_toma(toma, elenco, out_dir, W=540, f_ini=1, revisar=False):
             (cx, cy, cz), _t = info["cam"]; co.location = (cx + side * 0.5, cy - 0.9 * (d / dist), cz + 0.15); tgt.location = (fx_, fy_, tz)
         else:
             co.location = (fx_ + side * d * 0.4, fy_ - d, tz + 0.15 * d); tgt.location = (fx_, fy_, tz)
-        p = f"{out_dir}/f_{f_ini + k:05d}.png"; toon.render_still(S, p); frames.append(p)
+        p = f"{out_dir}/f_{f_ini + k:05d}.png"
+        if not (SEGUIR and os.path.exists(p) and os.path.getsize(p) > 0): toon.render_still(S, p)   # --seguir: retoma un render cortado
+        frames.append(p)
     return frames
 
 def render(escena, salida, W=540, solo=None):
-    tmp = salida + "_cuadros"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    tmp = salida + "_cuadros"
+    if not SEGUIR: shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp, exist_ok=True)
     f = 1; elenco = escena["personajes"]
     for i, toma in enumerate(escena["tomas"]):
         if solo is not None and i != solo: f += int(round(toma["dur"] * 30)); continue
