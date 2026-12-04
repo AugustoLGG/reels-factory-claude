@@ -16,7 +16,7 @@ Si el render se corta (reinicio de la máquina), volver a correr el mismo comand
     "beto":  {"id": 12},
     "michi": {"criatura": "gato", "escala": 0.75}
   },
-  "audio": "voz_charlie.mp3",
+  "audio": "voz_antonio.mp3",
   "tomas": [ { ...toma... }, { ...toma... } ]
 }
 ```
@@ -44,10 +44,15 @@ Si el render se corta (reinicio de la máquina), volver a correr el mismo comand
 - `"anim"`: idle, caminar, correr, saltar, asustarse, senalar, agarrar, tropezar, reir, llorar, bailar, celular, saludar, pensar.
 - `"hasta": [x, y]` + `"dur"`: se mueve hasta ahí (con caminar/correr mira hacia donde va y al llegar queda en idle).
 - `"expr"`: fija una expresión (neutral, feliz, risa, triste, llanto, enojo, sorpresa, miedo, duda, asco, sospecha).
-- `"habla": segundos`: mueve la boca, para sincronizar con la voz de Charlie.
+- `"habla": segundos`: mueve la boca, para sincronizar con la voz.
 - `"mira": "otro"`: gira el cuerpo hacia otro personaje.
 
 Automático: si dos personajes quedan a menos de 0,55 m se separan solos; el prop de la mano se esconde en animaciones con los brazos arriba (asustarse, saltar, bailar, reír, llorar, saludar); en primer plano el signo queda más cerca de la cabeza.
+
+## Voces (decisión del 03/12/2026)
+- **Narrador principal: Antonio** (ElevenLabs). Reemplaza a Charlie.
+- Los demás personajes que hablan usan las voces de **"Mis voces"** de la cuenta, en orden.
+- `python3 tts/voces.py` lista las voces de la cuenta y arma `tts/voces.json`; después `voces.voz_de("narrador")` da Antonio y `voces.voz_de("personaje", 0/1/2…)` las otras. La clave va en `~/.secrets/eleven`, nunca en el repo.
 
 ## Cómo pasar de guion a JSON
 1. Partir el guion en tomas de 1,5 a 4 s (un corte cada vez que cambia la idea o la emoción).
