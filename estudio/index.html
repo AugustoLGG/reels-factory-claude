@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio · BrainBoom Shorts</title>
+<style>
+:root{--bg:#14121a;--card:#201d29;--txt:#f3f0f7;--mut:#a59fb3;--acc:#ffb84d;--ok:#5fd38a;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:14px 16px;font-weight:800;font-size:18px;border-bottom:1px solid #2c2838}header span{color:var(--acc)}
+main{max-width:980px;margin:auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--card);border-radius:14px;padding:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.esc{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;cursor:pointer}
+.esc:hover,.esc.sel{background:#2c2838}.esc small{color:var(--mut)}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;background:#33304a;margin-left:6px}
+button{background:var(--acc);color:#1a1300;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;margin:4px 4px 0 0}
+button.sec{background:#33304a;color:var(--txt)}button:disabled{opacity:.4}
+textarea{width:100%;height:300px;background:#15131c;color:#e8e4f0;border:1px solid #2c2838;border-radius:10px;font:13px ui-monospace,Consolas,monospace;padding:10px}
+.bar{height:10px;background:#15131c;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc);width:0}
+pre{white-space:pre-wrap;color:var(--mut);font-size:12px;max-height:160px;overflow:auto;margin:6px 0 0}
+.prev{display:flex;gap:6px;overflow-x:auto}.prev img{height:220px;border-radius:8px}
+video{width:100%;max-width:360px;border-radius:12px;display:block;margin-top:8px}
+#msg{color:var(--mut);font-size:13px;min-height:18px}
+</style></head><body>
+<header>Brain<span>Boom</span> Shorts · Estudio</header>
+<main>
+ <div class="card"><h2>Escenas</h2><div id="lista">Cargando…</div></div>
+ <div class="card" id="panel" style="display:none">
+  <h2 id="titulo">Escena</h2>
+  <button onclick="accion('preview')">Vista previa rápida</button>
+  <button onclick="accion('voz')" class="sec">Generar voz (Antonio)</button>
+  <button onclick="accion('render')">Renderizar video</button>
+  <button onclick="cancelar()" class="sec">Cancelar</button>
+  <div id="msg"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <pre id="log"></pre>
+  <div class="prev" id="prev"></div>
+  <div id="vid"></div>
+  <details style="margin-top:10px"><summary>Editar guion (JSON)</summary>
+   <textarea id="json"></textarea><button onclick="guardar()" class="sec">Guardar</button></details>
+ </div>
+</main>
+<script>
+let actual=null, timer=null, ult={};
+const $=id=>document.getElementById(id);
+async function cargar(){
+ const r=await fetch('/api/escenas'); const L=await r.json();
+ $('lista').innerHTML=L.map(e=>`<div class="esc ${e.nombre==actual?'sel':''}" onclick="abrir('${e.nombre}')">
+  <div><b>${e.titulo}</b><br><small>${e.nombre} · ${e.dur} s</small></div>
+  <div>${e.voz?'<span class="tag">guion de voz</span>':''}${e.audio?'<span class="tag">con voz</span>':''}${e.video?'<span class="tag">video listo</span>':''}</div></div>`).join('')||'No hay escenas en /escenas';
+}
+async function abrir(n){actual=n;$('panel').style.display='';$('titulo').textContent=n;
+ $('json').value=await (await fetch('/api/escena/'+n)).text(); cargar(); estado(); clearInterval(timer); timer=setInterval(estado,3000);}
+async function guardar(){const r=await fetch('/api/escena/'+actual,{method:'PUT',body:$('json').value});
+ const j=await r.json(); $('msg').textContent=j.error||'Guardado.'; cargar();}
+async function accion(tipo){const r=await fetch(`/api/${tipo}/${actual}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ancho:540,seguir:true})});
+ const j=await r.json(); $('msg').textContent=j.error||'Arrancó: '+tipo; estado();}
+async function cancelar(){await fetch('/api/cancelar/'+actual,{method:'POST'}); estado();}
+async function estado(){ if(!actual)return; const d=await (await fetch('/api/estado/'+actual)).json();
+ const pct=d.total?Math.min(100,Math.round(100*d.hechos/d.total)):0; $('prog').style.width=pct+'%';
+ const t=d.segundos||0, eta=(d.hechos&&d.corriendo&&d.tipo!='voz')?Math.round(t/d.hechos*(d.total-d.hechos)/60):null;
+ $('msg').textContent=d.tipo?`${d.tipo}: ${d.corriendo?'trabajando':(d.codigo==0?'terminado':'terminó con error')} · ${d.hechos}/${d.total} cuadros · ${Math.round(t/60)} min`+(eta!==null?` · faltan ~${eta} min`:''):'Sin trabajos todavía.';
+ $('log').textContent=d.log||'';
+ const kp=actual+(d.previews||[]).length+d.tipo+d.corriendo, kv=actual+d.video+d.corriendo;
+ if(ult.p!==kp){ult.p=kp; $('prev').innerHTML=(d.previews||[]).map(f=>`<img src="/archivo/${actual}_preview.mp4_cuadros/${f}?${Date.now()}">`).join('');}
+ if(ult.v!==kv){ult.v=kv; $('vid').innerHTML=d.video?`<video controls src="/archivo/${actual}.mp4?${Date.now()}"></video><a href="/archivo/${actual}.mp4" download style="color:var(--acc)">Descargar MP4</a>`:'';}
+ if(!d.corriendo) cargar();
+}
+cargar();
+</script></body></html>

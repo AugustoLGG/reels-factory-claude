@@ -1,0 +1,7 @@
+bpy==5.3.0
+starlette
+uvicorn
+numpy
+scipy
+pillow
+soundfile
