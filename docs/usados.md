@@ -11,3 +11,4 @@ Anotar una fila por video publicado, para no repetir personaje+escenario. Los pe
 | 2026-12-03 | Prueba del director (no publicada) | #34 (ana), #12 (beto), gato | living tarde | prueba, no cuenta |
 | 2026-12-03 | Escenas de prueba bloque 6-7 (no publicadas) | #120, #127, #133, #141, #150, #158, #166, ácaros | cárcel, desierto, bosque tarde, playa, cancha noche, banco, techo, piel | prueba, no cuenta |
 | 2026-12-03 | Gag de prueba "Lunes" (no publicado) | #205 (tomi, adulto, pijama) | dormitorio, cocina, calle, oficina, fondo triste | primer video completo con el director |
+| 2026-12-04 | La pizza misteriosa (relato con escalada, 47 s) | #217 (fran, adulto, buzo), #233 (elsa, mayor, vestido) | fondo sorpresa/calma, calle día/tarde/noche, living tarde/noche, techo noche | voz Antonio + Ines; render en la PC |
