@@ -10,15 +10,14 @@
     "negro"
    ]
   },
-  "ruben": {
+  "elsa": {
    "id": 233,
    "tipo": "mayor",
-   "traje": "casual",
+   "traje": "vestido",
    "pelo": [
-    "pelado",
+    "rulos",
     "gris"
    ],
-   "barba": "bigote",
    "anteojos": true
   }
  },
@@ -444,7 +443,7 @@
      -0.6,
      0.8
     ],
-    "ruben": [
+    "elsa": [
      0.5,
      0.7
     ]
@@ -460,7 +459,7 @@
     },
     {
      "tipo": "pizza",
-     "mano": "ruben",
+     "mano": "elsa",
      "rot": [
       -90,
       0,
@@ -470,7 +469,7 @@
    ],
    "acciones": [
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0,
      "anim": "caminar",
      "hasta": [
@@ -482,7 +481,7 @@
     {
      "quien": "fran",
      "t": 0,
-     "mira": "ruben"
+     "mira": "elsa"
     },
     {
      "quien": "fran",
@@ -490,12 +489,12 @@
      "expr": "sorpresa"
     },
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 1.6,
      "mira": "fran"
     },
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 1.6,
      "expr": "sorpresa"
     }
@@ -516,10 +515,10 @@
    "hora": "tarde",
    "camara": {
     "plano": "primer_plano",
-    "a": "ruben"
+    "a": "elsa"
    },
    "en": {
-    "ruben": [
+    "elsa": [
      0.1,
      0.7
     ]
@@ -527,7 +526,7 @@
    "props": [
     {
      "tipo": "pizza",
-     "mano": "ruben",
+     "mano": "elsa",
      "rot": [
       -90,
       0,
@@ -537,12 +536,12 @@
    ],
    "acciones": [
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0,
      "expr": "feliz"
     },
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0.3,
      "habla": 2.6
     }
@@ -588,7 +587,7 @@
      -0.6,
      0.4
     ],
-    "ruben": [
+    "elsa": [
      0.3,
      0.4
     ]
@@ -626,10 +625,10 @@
     {
      "quien": "fran",
      "t": 0,
-     "mira": "ruben"
+     "mira": "elsa"
     },
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0,
      "mira": "fran"
     },
@@ -639,7 +638,7 @@
      "anim": "reir"
     },
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0.6,
      "anim": "reir"
     }
@@ -668,19 +667,19 @@
      -1.0,
      0.5
     ],
-    "ruben": [
+    "elsa": [
      0.3,
      0.4
     ]
    },
    "acciones": [
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0,
      "expr": "sospecha"
     },
     {
-     "quien": "ruben",
+     "quien": "elsa",
      "t": 0.2,
      "habla": 1.6
     },
@@ -693,7 +692,7 @@
    "efectos": [
     {
      "tipo": "signo",
-     "sobre": "ruben",
+     "sobre": "elsa",
      "t": 1.9,
      "txt": "$",
      "size": 0.5
@@ -739,13 +738,13 @@
   },
   {
    "t": 27.2,
-   "txt": "Día cinco: abrí antes. Era don Rubén, el vecino.",
+   "txt": "Día cinco: abrí antes. Era doña Elsa, la vecina.",
    "voz": "narrador"
   },
   {
    "t": 31.5,
-   "txt": "¡Te veía tan flaquito, pibe!",
-   "voz": "ruben"
+   "txt": "¡Te veía tan flaquito, nene!",
+   "voz": "elsa"
   },
   {
    "t": 35.2,
@@ -760,8 +759,11 @@
   {
    "t": 42.9,
    "txt": "Eso sí: hoy pagás vos.",
-   "voz": "ruben"
+   "voz": "elsa"
   }
  ],
+ "voces": {
+  "elsa": "Ines"
+ },
  "audio": "escenas/pizza_misteriosa_voz.mp3"
 }

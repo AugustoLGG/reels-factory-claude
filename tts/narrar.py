@@ -1,6 +1,7 @@
 # Arma el audio de una escena del director a partir de su campo "narracion" (voz de Antonio + "Mis voces").
 # Uso: python3 tts/narrar.py escenas/gag_lunes.json   -> escenas/gag_lunes_voz.mp3 y le agrega "audio" al JSON
 # Cada línea: {"t": segundo absoluto del video, "txt": "...", "voz": "narrador" | nombre de personaje}
+# Opcional: "voces": {"personaje": "Nombre de la voz"} en el JSON fija la voz de un personaje (o del narrador).
 # Los personajes que hablan reciben una voz de "Mis voces" según el orden en que aparecen.
 # Necesita ~/.secrets/eleven (clave sk_...) y tts/voces.json (python3 tts/voces.py). Cachea cada frase en tts/cache/.
 import json, os, sys, subprocess, hashlib
@@ -33,7 +34,9 @@ def narrar(ruta):
     orden = {}; entradas = []
     for ln in sorted(lineas, key=lambda x: x["t"]):
         quien = ln.get("voz", "narrador")
-        vid = voces.voz_de("narrador") if quien == "narrador" else voces.voz_de("personaje", orden.setdefault(quien, len(orden)))
+        fija = esc.get("voces", {}).get(quien)                    # "voces": {"elsa": "Ines"} elige una voz por nombre
+        if fija: vid = voces.voz_por_nombre(fija)
+        else: vid = voces.voz_de("narrador") if quien == "narrador" else voces.voz_de("personaje", orden.setdefault(quien, len(orden)))
         mp = tts(ln["txt"], vid); d = duracion(mp)
         print(f"{ln['t']:5.1f}s  {quien:10s} {d:4.1f}s  {ln['txt']}")
         entradas.append((ln["t"], mp))

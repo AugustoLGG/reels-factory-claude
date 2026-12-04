@@ -34,5 +34,12 @@ def voz_de(rol="narrador", orden=0):
     if rol == "narrador" or not cfg["mis_voces"]: return cfg["principal"]["id"]
     return cfg["mis_voces"][orden % len(cfg["mis_voces"])]["id"]
 
+def voz_por_nombre(nombre):
+    """Busca una voz de la cuenta por el comienzo del nombre (ej. "Ines", "El Faraón")."""
+    cfg = json.load(open(CFG)); n = nombre.strip().lower()
+    for v in [cfg["principal"]] + cfg["mis_voces"]:
+        if v["nombre"].strip().lower().startswith(n): return v["id"]
+    sys.exit(f"No encontré la voz '{nombre}' (corré python3 tts/voces.py).")
+
 if __name__ == "__main__":
     armar()
