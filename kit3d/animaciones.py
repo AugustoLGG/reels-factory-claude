@@ -4,7 +4,7 @@
 import math
 import caras
 
-ANIMS = ["idle", "caminar", "correr", "saltar", "asustarse", "senalar", "agarrar", "tropezar", "reir", "llorar", "bailar", "celular", "saludar", "pensar"]
+ANIMS = ["idle", "caminar", "correr", "saltar", "asustarse", "senalar", "agarrar", "tropezar", "reir", "llorar", "bailar", "celular", "saludar", "pensar", "caer"]
 
 def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 def lerp(a, b, t): return a + (b - a) * t
@@ -116,17 +116,17 @@ def pose(R, name, t, blink=True):
         for i in (0, 1): arm(R, i, -55 * reach - 50 * hold, -8 * hold, -15 * reach - 95 * hold, -10 * hold)
         Hd.rotation_euler.x += rad(15 * reach)
         e = caras.expr("duda" if reach > hold else "feliz")
-    elif name == "tropezar":
-        u = t % 3.0
+    elif name in ("tropezar", "caer"):                                   # caer = tropieza y se queda tirado
+        u = t % 3.0 if name == "tropezar" else t
         if u < 0.5: pose(R, "caminar", u, blink); return
-        v = u - 0.5; fall = sm(v / 0.35); up = sm((v - 1.6) / 0.6); k = fall * (1 - up)
+        v = u - 0.5; fall = sm(v / 0.35); up = sm((v - 1.6) / 0.6) if name == "tropezar" else 0.0; k = fall * (1 - up)
         R["root"].rotation_euler.x = rad(80 * k)
         R["root"].location.y = R["base"]["loc"][1] - 0.15 * k
         for i in (0, 1):
             arm(R, i, -140 * k + 10 * math.sin(v * 25) * (1 - fall), 25 * (1 - fall) + 15 * k, -40 * k)   # manos para frenar
             leg(R, i, (25 if i else -5) * k, (60 if i else 20) * k)
         Hd.rotation_euler.x -= rad(25 * k)
-        e = caras.expr("sorpresa") if v < 0.6 else caras.expr("llanto" if v < 1.5 else "duda")
+        e = caras.expr("sorpresa") if v < 0.6 else caras.expr(("llanto" if v < 1.5 else "duda") if name == "tropezar" else "cansado")
     elif name == "reir":
         k = abs(math.sin(t * 9)); H.location.z += 0.015 * k; _squash(R, 1 + 0.03 * k)
         B.rotation_euler.x -= rad(6 + 5 * k); Hd.rotation_euler.x = rad(-14 - 6 * k)

@@ -7,7 +7,7 @@
     {"dur": 3.5, "escenario": "dormitorio", "hora": "dia",
      "camara": {"plano": "medio", "a": "tomi", "mov": "acercar"},
      "en": {"tomi": [0.1, 0.45]},
-     "props": [{"tipo": "reloj_digital", "mano": "tomi", "hora": "07:00", "t": 0.0, "rot": [-20, 0, 180]}],
+     "props": [{"tipo": "reloj_digital", "mano": "tomi", "hora": "07:00", "t": 0.0, "rot": [70, 0, 0]}],
      "acciones": [{"quien": "tomi", "t": 0, "anim": "celular"}, {"quien": "tomi", "t": 0, "expr": "cansado"}],
      "efectos": [{"tipo": "bateria", "sobre": "tomi", "t": 1.2, "puntos": [[0, 5], [2, 3]], "size": 0.7}]},
 
@@ -47,7 +47,7 @@
     {"dur": 4.0, "escenario": "dormitorio", "hora": "dia",
      "camara": {"plano": "general"},
      "en": {"tomi": [-0.4, 0.7]},
-     "acciones": [{"quien": "tomi", "t": 0.3, "anim": "tropezar"}, {"quien": "tomi", "t": 0.3, "expr": "cansado"}],
+     "acciones": [{"quien": "tomi", "t": 0.3, "anim": "caer"}],
      "efectos": [{"tipo": "poof", "en": [-0.4, 0.4, 0.9], "t": 0, "size": 0.9},
                  {"tipo": "nube_pensamiento", "en": [0.3, 0.3, 1.6], "t": 2.0, "txt": "zzz", "size": 0.8}]}
   ]

@@ -41,7 +41,7 @@ Si el render se corta (reinicio de la máquina), volver a correr el mismo comand
 | `efectos` | `{"tipo": "signo", "t": 1, "sobre": "ana", "txt": "!"}` (sigue la cabeza) o `{"tipo": "poof", "t": 1, "en": [x, y, z]}`. Sobre la cabeza quedan bien: signo, globo (`txt`), nube_pensamiento (`txt`), bateria (`puntos`: [[t, %], ...]). En el espacio: lista (`items`), chat (`mensajes`: [[txt, 0/1]]), vapor, brillo, poof, impacto, humo, lluvia, confeti, cuenta_regresiva, barra |
 
 ### Acciones (todas con `quien` y `t`)
-- `"anim"`: idle, caminar, correr, saltar, asustarse, senalar, agarrar, tropezar, reir, llorar, bailar, celular, saludar, pensar.
+- `"anim"`: idle, caminar, correr, saltar, asustarse, senalar, agarrar, tropezar, caer (tropieza y queda tirado, ideal para remates), reir, llorar, bailar, celular, saludar, pensar.
 - `"hasta": [x, y]` + `"dur"`: se mueve hasta ahí (con caminar/correr mira hacia donde va y al llegar queda en idle).
 - `"expr"`: fija una expresión (neutral, feliz, risa, triste, llanto, enojo, sorpresa, miedo, duda, asco, sospecha).
 - `"habla": segundos`: mueve la boca, para sincronizar con la voz.

@@ -172,8 +172,12 @@ def reloj_digital(tag="", hora="07:00", col=(255, 70, 60)):
     box("reloj_pantalla" + tag, (0, -0.072, 0.09), (0.28, 0.004, 0.12), flat("reloj_neg", (20, 20, 26)), 0, 0, P)
     txt = texto("reloj_txt" + tag, P, hora, (0, -0.076, 0.088), 0.1, col, extrude=0.0)
     txt.data.materials[0] = flat("reloj_num", col, 2.2)
+    # pantalla también atrás: se lee aunque la mano lo gire
+    box("reloj_pantalla2" + tag, (0, 0.072, 0.09), (0.28, 0.004, 0.12), flat("reloj_neg", (20, 20, 26)), 0, 0, P)
+    txt2 = texto("reloj_txt2" + tag, P, hora, (0, 0.076, 0.088), 0.1, col, rot=(math.radians(90), 0, math.radians(180)), extrude=0.0)
+    txt2.data.materials[0] = flat("reloj_num", col, 2.2)
     def update(t):
-        on = t < 0 or int(t * 4) % 2 == 0; txt.hide_render = not on
+        on = t < 0 or int(t * 4) % 2 == 0; txt.hide_render = txt2.hide_render = not on
         P.rotation_euler.z = math.radians(6 * math.sin(t * 50)) if t >= 0 else 0
     UPD[P.name] = update
     return P
